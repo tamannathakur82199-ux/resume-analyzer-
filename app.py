@@ -48,11 +48,39 @@ DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.docu
 
 def show_template_preview(template_id: str, accent_hex: str = "#0284C7") -> None:
     """Render a generated preview inline, without Streamlit media-file storage."""
-    preview_bytes = get_template_preview(template_id, accent_hex)
-    if not preview_bytes:
-        st.info("Preview unavailable (missing `resume_templates.py`).")
+    import io
+    try:
+        preview_data = get_template_preview(template_id, accent_hex)
+    except Exception:
+        preview_data = b""
+
+    if isinstance(preview_data, str):
+        if os.path.isfile(preview_data):
+            with open(preview_data, "rb") as fh:
+                preview_data = fh.read()
+        elif "<" in preview_data and ">" in preview_data:
+            st.markdown(preview_data, unsafe_allow_html=True)
+            return
+        else:
+            preview_data = b""
+    elif hasattr(preview_data, "save"):
+        buf = io.BytesIO()
+        preview_data.save(buf, format="PNG")
+        preview_data = buf.getvalue()
+
+    if not isinstance(preview_data, (bytes, bytearray, memoryview)) or not preview_data:
+        tpl = get_template(template_id)
+        st.markdown(
+            f'<div style="border:1px solid #cbd5e1;border-radius:8px;padding:18px;background:#fff;min-height:220px;">'
+            f'<div style="font-weight:700;color:{accent_hex};font-size:1rem;">{tpl.get("name", template_id)}</div>'
+            f'<div style="font-size:0.8rem;color:#64748b;margin-top:4px;">{tpl.get("badge", "")}</div>'
+            f'<div style="font-size:0.82rem;color:#334155;margin-top:10px;">{tpl.get("description", "Upload updated resume_templates.py to render live preview.")}</div>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
         return
-    preview_b64 = base64.b64encode(preview_bytes).decode("ascii")
+
+    preview_b64 = base64.b64encode(bytes(preview_data)).decode("ascii")
     st.markdown(
         f'<img src="data:image/png;base64,{preview_b64}" '
         'style="display:block;width:100%;height:auto;border-radius:8px;" '
@@ -1050,8 +1078,8 @@ elif active_tab == "Build Resume":
     st.markdown('<div class="section-heading">Resume Builder Studio</div>', unsafe_allow_html=True)
     st.caption("Visual Resume Studio: Select visual templates, customize color palettes, edit content, and generate ATS-compliant PDF & Word resumes.")
 
-    if not HAS_TEMPLATES:
-        st.warning("⚠️ **Missing File on GitHub:** `resume_templates.py` file is missing in your GitHub repository! Please upload `resume_templates.py` from your project folder to your GitHub repo so the templates and swatches can load.")
+    if not HAS_TEMPLATES or "word_ats_pro" not in RESUME_TEMPLATES:
+        st.warning("⚠️ **Outdated or Missing `resume_templates.py` on GitHub:** Please upload the latest `resume_templates.py` and `resume_builder.py` alongside `app.py` to enable all 16 templates and live previews.")
 
     # State initialization
     if "studio_nav_tab" not in st.session_state:

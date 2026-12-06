@@ -1595,12 +1595,26 @@ def get_template_preview(template_id: str, accent_hex: str = "#0284C7") -> bytes
         W, H = 480, 660
 
         def get_f(name='arial.ttf', size=12):
-            for candidate in [name, 'Arial.ttf', 'calibri.ttf', 'DejaVuSans.ttf', 'times.ttf', 'Times.ttf']:
+            nl = name.lower()
+            is_bold = 'bd' in nl or 'bold' in nl
+            is_serif = 'times' in nl or 'georgia' in nl or 'serif' in nl
+            if is_serif and is_bold:
+                linux_fonts = ['/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf', '/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf']
+            elif is_serif:
+                linux_fonts = ['/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf', '/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf']
+            elif is_bold:
+                linux_fonts = ['/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf']
+            else:
+                linux_fonts = ['/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf']
+            for candidate in [name, *linux_fonts, 'Arial.ttf', 'calibri.ttf', 'DejaVuSans.ttf', 'times.ttf', 'Times.ttf']:
                 try:
                     return ImageFont.truetype(candidate, size)
                 except Exception:
                     continue
-            return ImageFont.load_default()
+            try:
+                return ImageFont.load_default(size=size)
+            except TypeError:
+                return ImageFont.load_default()
 
         def draw_avatar(draw, x, y, w, h, is_circle=False):
             if is_circle:
