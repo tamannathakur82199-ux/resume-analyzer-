@@ -280,6 +280,87 @@ RESUME_TEMPLATES = {
         "bullet_char": "-",
         "description": "Standardized international layout compatible with UK, European, Middle East, and APAC recruitment expectations.",
     },
+    # 13. MODERN WORD ATS PRO (MATCHING CLEAN WORD RESUME FORMAT)
+    "word_ats_pro": {
+        "id": "word_ats_pro",
+        "name": "Modern Word ATS Pro",
+        "badge": "Word / Campus & Tech",
+        "category": "ATS / Word Clean",
+        "icon": "📝",
+        "accent_hex": "#1E3A8A",
+        "secondary_hex": "#334155",
+        "accent_rgb": (30, 58, 138),
+        "secondary_rgb": (51, 65, 85),
+        "font_family_pdf": "Helvetica",
+        "font_family_docx": "Calibri",
+        "font_family_css": "'Calibri', 'Segoe UI', sans-serif",
+        "header_layout": "word_center",
+        "rule_style": "solid",
+        "bullet_style": "disc",
+        "bullet_char": "•",
+        "description": "Clean single-column Word ATS format with bold uppercase name, role headline, 2-line contact & GitHub/LinkedIn links, grouped technical skills, projects, experience, education, and languages.",
+    },
+    # 14. FAANG / OVERLEAF MINIMAL ATS
+    "faang_minimal": {
+        "id": "faang_minimal",
+        "name": "FAANG / Overleaf Minimal ATS",
+        "badge": "Top Tech Standard",
+        "category": "Engineering & Internships",
+        "icon": "💻",
+        "accent_hex": "#111827",
+        "secondary_hex": "#374151",
+        "accent_rgb": (17, 24, 39),
+        "secondary_rgb": (55, 65, 81),
+        "font_family_pdf": "Times",
+        "font_family_docx": "Georgia",
+        "font_family_css": "'Times New Roman', 'Georgia', serif",
+        "header_layout": "center",
+        "rule_style": "thin",
+        "bullet_style": "disc",
+        "bullet_char": "•",
+        "description": "High-density LaTeX/Overleaf-inspired single-column format favored by Big Tech, SWE internships, and strict enterprise ATS parsers.",
+    },
+    # 15. MODERN HYBRID SOFT-SIDEBAR
+    "hybrid_slate": {
+        "id": "hybrid_slate",
+        "name": "Modern Hybrid Soft-Sidebar",
+        "badge": "2026 ATS-Safe Split",
+        "category": "Modern / Hybrid",
+        "icon": "🧩",
+        "accent_hex": "#0F766E",
+        "secondary_hex": "#334155",
+        "accent_rgb": (15, 118, 110),
+        "secondary_rgb": (51, 65, 85),
+        "font_family_pdf": "Helvetica",
+        "font_family_docx": "Calibri",
+        "font_family_css": "'Inter', 'Segoe UI', sans-serif",
+        "header_layout": "soft_sidebar",
+        "rule_style": "thick",
+        "bullet_style": "disc",
+        "bullet_char": "•",
+        "description": "Contemporary light-tinted sidebar with high-contrast dark text, print-friendly clean layout, and crisp timeline structure for Product, Data, and Hybrid roles.",
+    },
+    # 16. SKILLS-FIRST CAREER PIVOT & REMOTE
+    "skills_first_modern": {
+        "id": "skills_first_modern",
+        "name": "Skills-First Career Pivot",
+        "badge": "Remote & Portfolio",
+        "category": "Career Switch / Freelance",
+        "icon": "🎯",
+        "accent_hex": "#4338CA",
+        "secondary_hex": "#1E1B4B",
+        "accent_rgb": (67, 56, 202),
+        "secondary_rgb": (30, 27, 75),
+        "font_family_pdf": "Helvetica",
+        "font_family_docx": "Calibri",
+        "font_family_css": "'Inter', 'Segoe UI', sans-serif",
+        "header_layout": "left",
+        "rule_style": "thick",
+        "bullet_style": "arrow",
+        "bullet_char": "▸",
+        "section_order": "skills_first",
+        "description": "Modern functional-hybrid layout spotlighting Core Skills and Portfolio Projects first—ideal for career switchers, freshers, and remote/freelance roles.",
+    },
 }
 
 # ---------------------------------------------------------------------------
@@ -772,11 +853,226 @@ DUMMY_PROFILES = {
         "certifications": ["AWS Certified Solutions Architect – Professional", "TOGAF 9 Certified"],
         "achievements": ["Co-authored whitepaper on European Hybrid Clouds"],
     },
+    # MODERN WORD ATS PRO (MATCHING SHARED WORD RESUME STRUCTURE)
+    "word_ats_pro": {
+        "name": "Tamanna Thakur",
+        "headline": "MCA Candidate  |  Python & AI/ML Developer",
+        "email": "tamannathakur82199@gmail.com",
+        "phone": "+91 9015306291",
+        "location": "Ghumarwin, Himachal Pradesh 174029",
+        "linkedin": "linkedin.com/in/tamanna-thakur-41b11844b",
+        "github": "https://github.com/tamannathakur82199-ux",
+        "summary": "MCA candidate (Class of 2027) with hands-on experience building and deploying Python, Natural Language Processing (NLP), and Machine Learning applications using Streamlit, Scikit-learn, Pandas, and SQLite. Backed by two years of experience as an IT Instructor translating technical concepts into practical workflows. Seeking a Python & AI/ML Internship to contribute to real-world model development, data pipelines, and intelligent software products.",
+        "skills": {
+            "Programming Languages": ["Python", "Java", "SQL", "JavaScript", "HTML5", "CSS3"],
+            "AI / ML & Data Science": ["Natural Language Processing (NLP)", "Scikit-learn", "Pandas", "NumPy", "Text Classification", "Resume Parsing", "Similarity & Urgency Scoring"],
+            "Frameworks, Databases & Tools": ["Streamlit", "MySQL", "SQLite", "Java Swing/AWT", "Git & GitHub"],
+            "Additional Domain Knowledge": ["Tally Prime", "Computerized Accounting & Inventory Systems (CFA Certified)"],
+        },
+        "projects": [
+            {
+                "heading": "Parakh AI — AI Resume Analyzer & Resume Builder | Python, NLP, Streamlit",
+                "date": "Live: https://parakhai.streamlit.app/",
+                "sub": "",
+                "bullets": [
+                    "Engineered an NLP-driven resume parsing and job-description matching tool that evaluates candidate resumes against target role requirements.",
+                    "Built an interactive Streamlit web interface enabling automated skill-gap feedback and structured resume generation, deployed live on Streamlit Cloud.",
+                ],
+            },
+            {
+                "heading": "CampusPulse — AI-Based Complaint Management System | Python, Scikit-learn, Pandas, NumPy, Streamlit, SQLite",
+                "date": "",
+                "sub": "",
+                "bullets": [
+                    "Developed an automated campus grievance platform utilizing Scikit-learn for multi-category ticket classification, duplicate submission detection, and urgency prioritization.",
+                    "Designed an administrative analytics dashboard using Pandas, NumPy, and SQLite to visualize complaint trends and resolution bottlenecks.",
+                ],
+            },
+            {
+                "heading": "Library Management System | Java, Swing, AWT",
+                "date": "",
+                "sub": "",
+                "bullets": [
+                    "Built a desktop application implementing object-oriented catalog indexing, book search, and automated issue/return tracking.",
+                ],
+            },
+        ],
+        "experience": [
+            {
+                "heading": "IT Instructor | SS Education Branch, Berthin, Himachal Pradesh",
+                "date": "Jul 2023 – Jul 2025",
+                "sub": "",
+                "bullets": [
+                    "Delivered structured theory instruction and hands-on lab sessions in programming fundamentals, database concepts, and core IT applications for vocational students.",
+                    "Mentored learners through practical coding and troubleshooting exercises, breaking down technical workflows into step-by-step problem-solving modules.",
+                ],
+            }
+        ],
+        "education": [
+            {
+                "heading": "Master of Computer Applications (MCA) — Himachal Pradesh Technical University (HPTU)",
+                "date": "Expected May 2027",
+                "sub": "",
+                "bullets": [],
+            },
+            {
+                "heading": "B.Sc. in Physics, Computer Science & Mathematics — Swami Vivekanand Govt. Degree College, Ghumarwin",
+                "date": "Apr 2024",
+                "sub": "CGPA: 6.79 / 10",
+                "bullets": [],
+            },
+            {
+                "heading": "Senior Secondary (Class XII) & Matriculation (Class X) — HPBOSE (Govt. Sr. Sec. School Berthin & Baloh)",
+                "date": "2020 & 2018",
+                "sub": "",
+                "bullets": [],
+            },
+        ],
+        "certifications": [
+            "NIELIT 'O' Level (2022–2023)",
+            "Certificate in Financial Accounting (CFA), E-Max (2025)",
+        ],
+        "languages": ["English (Intermediate – B1)", "Hindi (Advanced – C1)"],
+        "achievements": [],
+    },
+    # FAANG / OVERLEAF MINIMAL ATS
+    "faang_minimal": {
+        "name": "Kabir Sharma",
+        "headline": "Software Development Engineer  |  Backend & Distributed Systems",
+        "email": "kabir.sharma@swe-mail.dev",
+        "phone": "+91 98100 44210",
+        "location": "Bengaluru, India",
+        "linkedin": "linkedin.com/in/kabir-sharma-swe",
+        "github": "github.com/kabirsharma-dev",
+        "summary": "Backend-focused Software Engineer with 3+ years building low-latency microservices in Python, Go, and PostgreSQL handling 15K+ RPS.",
+        "skills": {
+            "Languages": ["Python", "Go", "C++", "SQL", "TypeScript"],
+            "Systems & Cloud": ["FastAPI", "gRPC", "Kafka", "Redis", "PostgreSQL", "Docker", "Kubernetes", "AWS"],
+        },
+        "experience": [
+            {
+                "heading": "Software Engineer II — FinStack Payments",
+                "date": "Jul 2023 – Present",
+                "sub": "Bengaluru, India",
+                "bullets": [
+                    "Reduced checkout settlement p99 latency by 44% (310ms to 174ms) by moving reconciliation workers to async Go pipelines.",
+                    "Designed idempotent webhook retry queue with Redis Streams processing 1.2M daily payment events at 99.99% reliability.",
+                ],
+            }
+        ],
+        "projects": [
+            {
+                "heading": "VectorCache — Semantic LLM Response Cache | Python, FAISS, FastAPI",
+                "date": "2025",
+                "sub": "",
+                "bullets": [
+                    "Cut LLM inference API costs by 38% across benchmark workloads using cosine-similarity embedding lookup under 12ms.",
+                ],
+            }
+        ],
+        "education": [
+            {
+                "heading": "B.Tech in Computer Science — NIT Kurukshetra",
+                "date": "2019 – 2023",
+                "sub": "CGPA: 8.92 / 10",
+                "bullets": [],
+            }
+        ],
+        "certifications": ["AWS Certified Developer – Associate"],
+        "achievements": ["ICPC Asia Regionalist (Top 4%)"],
+    },
+    # MODERN HYBRID SOFT-SIDEBAR
+    "hybrid_slate": {
+        "name": "Meera Nair",
+        "headline": "Senior Business & Product Analyst",
+        "email": "meera.nair@analytics.co",
+        "phone": "+91 98450 77812",
+        "location": "Hyderabad, India",
+        "linkedin": "linkedin.com/in/meera-nair-analyst",
+        "github": "",
+        "summary": "Product & Data Analyst with 4+ years transforming product telemetry and SQL funnels into measurable retention and revenue gains across B2C SaaS.",
+        "skills": {
+            "Analytics & BI": ["SQL", "Python (Pandas)", "Power BI", "Tableau", "Looker"],
+            "Product Strategy": ["A/B Experimentation", "Cohort Retention", "Funnel Diagnostics", "Stakeholder Reporting"],
+        },
+        "experience": [
+            {
+                "heading": "Senior Product Analyst — SwiftPay Consumer",
+                "date": "May 2022 – Present",
+                "sub": "Hyderabad, India",
+                "bullets": [
+                    "Led activation funnel overhaul using SQL cohort models, lifting Day-30 user retention by 19%.",
+                    "Automated weekly executive KPI scorecards in Power BI, saving 14 analyst hours per week.",
+                ],
+            }
+        ],
+        "projects": [],
+        "education": [
+            {
+                "heading": "B.Tech in Information Technology — VIT Vellore",
+                "date": "2017 – 2021",
+                "sub": "CGPA: 8.6 / 10",
+                "bullets": [],
+            }
+        ],
+        "certifications": ["Microsoft Certified: Power BI Data Analyst Associate"],
+        "languages": ["English (Fluent)", "Malayalam (Native)", "Hindi (Conversational)"],
+        "achievements": ["Spot Award for Q4 Retention Experimentation"],
+    },
+    # SKILLS-FIRST CAREER PIVOT & REMOTE
+    "skills_first_modern": {
+        "name": "Riya Verma",
+        "headline": "Full-Stack Developer & AI Automation Builder (Remote)",
+        "email": "riya.verma.dev@proton.me",
+        "phone": "+91 97112 33450",
+        "location": "Remote (Chandigarh, India)",
+        "linkedin": "linkedin.com/in/riya-verma-builds",
+        "github": "github.com/riyaverma-ai",
+        "summary": "Full-Stack & AI Workflow Developer transitioning from 3 years in technical operations into production web apps, Python APIs, and LLM-powered internal tools.",
+        "skills": {
+            "Core Stack": ["Python", "FastAPI", "React", "Next.js", "Tailwind CSS", "PostgreSQL"],
+            "AI & Automation": ["LangChain", "OpenAI / Gemini APIs", "Streamlit", "RAG Pipelines", "n8n / Webhooks"],
+        },
+        "projects": [
+            {
+                "heading": "DocuFlow AI — Automated Invoice & Contract Extractor | Python, FastAPI, React",
+                "date": "2025",
+                "sub": "",
+                "bullets": [
+                    "Built end-to-end document ingestion pipeline cutting manual invoice data entry time by 75% for 3 SMB clients.",
+                ],
+            },
+            {
+                "heading": "PulseBoard — Async Remote Team Standup Tracker | Next.js, Supabase",
+                "date": "2024",
+                "sub": "",
+                "bullets": [
+                    "Shipped Slack-integrated async standup web app adopted by 120+ distributed contributors.",
+                ],
+            },
+        ],
+        "experience": [
+            {
+                "heading": "Technical Operations Specialist — CloudServe Global",
+                "date": "Jun 2021 – Aug 2024",
+                "sub": "Remote",
+                "bullets": [
+                    "Wrote Python automation scripts to audit SLA tickets and reduce manual triage backlog by 40%.",
+                ],
+            }
+        ],
+        "education": [
+            {
+                "heading": "B.Sc. in Computer Science — Panjab University",
+                "date": "2018 – 2021",
+                "sub": "First Division",
+                "bullets": [],
+            }
+        ],
+        "certifications": ["CS50's Web Programming with Python and JavaScript"],
+        "achievements": ["Top 5 Finalist — Global Async Hackathon 2025"],
+    },
 }
-
-# Alias classic_ats to classic_serif
-RESUME_TEMPLATES["classic_ats"] = RESUME_TEMPLATES["classic_serif"]
-DUMMY_PROFILES["classic_ats"] = DUMMY_PROFILES["classic_serif"]
 
 
 # ---------------------------------------------------------------------------
@@ -818,9 +1114,11 @@ def profile_to_form_text(profile: dict) -> dict[str, str]:
 
     certs_text = "\n".join(profile.get("certifications", []))
     achieve_text = "\n".join(profile.get("achievements", []))
+    langs_text = ", ".join(profile.get("languages", []))
 
     return {
         "name": profile.get("name", ""),
+        "headline": profile.get("headline", ""),
         "email": profile.get("email", ""),
         "phone": profile.get("phone", ""),
         "location": profile.get("location", ""),
@@ -832,17 +1130,22 @@ def profile_to_form_text(profile: dict) -> dict[str, str]:
         "projects": entries_to_text(profile.get("projects", [])),
         "education": edu_to_text(profile.get("education", [])),
         "certifications": certs_text,
+        "languages": langs_text,
         "achievements": achieve_text,
     }
 
 
 def get_template(template_id: str) -> dict:
     """Return template dict or fallback to sidebar_modern."""
+    if template_id == "classic_ats":
+        template_id = "classic_serif"
     return RESUME_TEMPLATES.get(template_id, RESUME_TEMPLATES["sidebar_modern"])
 
 
 def get_dummy_profile(template_id: str) -> dict:
     """Return realistic dummy candidate profile for the specified template."""
+    if template_id == "classic_ats":
+        template_id = "classic_serif"
     return DUMMY_PROFILES.get(template_id, DUMMY_PROFILES["sidebar_modern"])
 
 
@@ -1282,18 +1585,17 @@ def render_template_html(profile: dict, template_id: str = "sidebar_modern", cus
     return "".join(html_parts)
 
 
-def get_template_preview(template_id: str, accent_hex: str = "#0284C7") -> str | bytes:
-    """Returns an image path or in-memory PNG bytes for Streamlit st.image (no HTML coding)."""
+def get_template_preview(template_id: str, accent_hex: str = "#0284C7") -> bytes:
+    """Returns in-memory PNG bytes for Streamlit st.image (100% reliable, no disk dependencies, no HTML code)."""
     import io
     import os
-    here = os.path.dirname(os.path.abspath(__file__))
     try:
         from PIL import Image, ImageDraw, ImageFont
         accent_rgb = hex_to_rgb(accent_hex)
         W, H = 480, 660
 
         def get_f(name='arial.ttf', size=12):
-            for candidate in [name, 'Arial.ttf', 'calibri.ttf', 'DejaVuSans.ttf', 'times.ttf']:
+            for candidate in [name, 'Arial.ttf', 'calibri.ttf', 'DejaVuSans.ttf', 'times.ttf', 'Times.ttf']:
                 try:
                     return ImageFont.truetype(candidate, size)
                 except Exception:
@@ -1315,10 +1617,13 @@ def get_template_preview(template_id: str, accent_hex: str = "#0284C7") -> str |
         f_bold = get_f('arialbd.ttf', 10)
         f_head = get_f('arialbd.ttf', 12)
         f_gray = get_f('arial.ttf', 9)
+        f_serif_title = get_f('timesbd.ttf', 18)
+        f_serif_sub = get_f('times.ttf', 10)
+
+        img = Image.new('RGB', (W, H), (255, 255, 255))
+        d = ImageDraw.Draw(img)
 
         if template_id == 'sidebar_modern':
-            img = Image.new('RGB', (W, H), (255, 255, 255))
-            d = ImageDraw.Draw(img)
             side_w = 160
             d.rectangle([0, 0, side_w, H], fill=accent_rgb)
             draw_avatar(d, 45, 25, 70, 70, is_circle=True)
@@ -1348,16 +1653,60 @@ def get_template_preview(template_id: str, accent_hex: str = "#0284C7") -> str |
             d.text((rx, 353), 'Starbucks - New Delhi', fill=(100, 116, 139), font=f_gray)
             w2 = ['• Created over 60 drinks per hour with top satisfaction scores.', '• Handled peak transactions with zero error.']
             d.text((rx + 5, 372), '\n'.join(w2), fill=(51, 65, 85), font=f_body, spacing=5)
-            buf = io.BytesIO()
-            img.save(buf, format='PNG')
-            return buf.getvalue()
+
         elif template_id in ('classic_serif', 'classic_ats'):
-            static_p = os.path.join(here, 'assets', 'templates', 'classic_serif.png')
-            if os.path.isfile(static_p):
-                return static_p
+            d.text((W // 2, 36), 'SAANVI PATEL', fill=(17, 24, 39), font=f_serif_title, anchor='mm')
+            d.text((W // 2, 54), 'PROFESSION', fill=(75, 85, 99), font=f_serif_sub, anchor='mm')
+            d.line([30, 68, W - 30, 68], fill=(156, 163, 175), width=1)
+            d.text((W // 2, 79), 'New Delhi, India 110014 | +91 97170 54977 | saanvipatel@sample.in', fill=(107, 114, 128), font=f_gray, anchor='mm')
+            d.line([30, 90, W - 30, 90], fill=(209, 213, 219), width=1)
+
+            # Education
+            d.text((W // 2, 108), 'EDUCATION', fill=(17, 24, 39), font=f_bold, anchor='mm')
+            d.line([30, 117, W - 30, 117], fill=(229, 231, 235), width=1)
+            d.text((32, 126), 'Diploma: Financial Accounting, June 2016', fill=(17, 24, 39), font=f_bold)
+            d.text((32, 140), 'Oxford Business Institute & Oxford School of English — New Delhi, India', fill=(75, 85, 99), font=f_body)
+
+            # Professional Summary
+            d.text((W // 2, 168), 'PROFESSIONAL SUMMARY', fill=(17, 24, 39), font=f_bold, anchor='mm')
+            d.line([30, 177, W - 30, 177], fill=(229, 231, 235), width=1)
+            sum_lines = [
+                'Motivated Sales Associate with 5 years of experience boosting sales and customer loyalty through',
+                'individualized service. Resourceful expert at training customer needs, directing to desirable merchandise',
+                'and upselling to meet sales quotas. Committed to strengthening customer experience with positivity and',
+                'professionalism when answering inquiries and processing sales.'
+            ]
+            d.text((32, 185), '\n'.join(sum_lines), fill=(55, 65, 81), font=f_body, spacing=3)
+
+            # Skills (2 columns)
+            d.text((W // 2, 255), 'SKILLS', fill=(17, 24, 39), font=f_bold, anchor='mm')
+            d.line([30, 264, W - 30, 264], fill=(229, 231, 235), width=1)
+            sk_col1 = ['• Stock opening and closing', '• Accurate Money Handling', '• Loss prevention']
+            sk_col2 = ['• Sales expertise', '• Store Merchandising', '• Product promotions']
+            d.text((45, 272), '\n'.join(sk_col1), fill=(55, 65, 81), font=f_body, spacing=4)
+            d.text((260, 272), '\n'.join(sk_col2), fill=(55, 65, 81), font=f_body, spacing=4)
+
+            # Work History
+            d.text((W // 2, 340), 'WORK HISTORY', fill=(17, 24, 39), font=f_bold, anchor='mm')
+            d.line([30, 349, W - 30, 349], fill=(229, 231, 235), width=1)
+            d.text((32, 358), 'Retail Sales Associate (07/2016 - Current)', fill=(17, 24, 39), font=f_bold)
+            d.text((32, 372), 'ABC Store — New Delhi', fill=(75, 85, 99), font=f_body)
+            wh1 = [
+                '• Effectively upsold products by introducing accessories and other add-ons, adding ₹8000 to average',
+                '  monthly sales.',
+                '• Operated point-of-sale systems with 100% accuracy and handled customer requests with speed.'
+            ]
+            d.text((35, 388), '\n'.join(wh1), fill=(55, 65, 81), font=f_body, spacing=3)
+
+            d.text((32, 432), 'Barista (01/2015 - 06/2016)', fill=(17, 24, 39), font=f_bold)
+            d.text((32, 446), 'Starbucks — New Delhi', fill=(75, 85, 99), font=f_body)
+            wh2 = [
+                '• Created over 60 drinks per hour with consistently positive customer satisfaction scores.',
+                '• Upheld baked goods and menu alerts with beverages, increasing store sales by ₹5000 per month.'
+            ]
+            d.text((35, 462), '\n'.join(wh2), fill=(55, 65, 81), font=f_body, spacing=3)
+
         elif template_id == 'top_banner':
-            img = Image.new('RGB', (W, H), (255, 255, 255))
-            d = ImageDraw.Draw(img)
             b_h = 135
             d.rectangle([0, 0, W, b_h], fill=accent_rgb)
             draw_avatar(d, 375, 18, 80, 98, is_circle=False)
@@ -1373,12 +1722,8 @@ def get_template_preview(template_id: str, accent_hex: str = "#0284C7") -> str |
             d.text((25, 340), 'Retail Sales Associate (07/2016 - Current)', fill=(15, 23, 42), font=f_bold)
             d.text((25, 357), 'ABC Store, New Delhi', fill=(100, 116, 139), font=f_gray)
             d.text((30, 375), '• Boosted monthly sales volume by ₹8,000 via accessories.\n• Maintained 95%+ positive customer loyalty.', fill=(51, 65, 85), font=f_body, spacing=5)
-            buf = io.BytesIO()
-            img.save(buf, format='PNG')
-            return buf.getvalue()
+
         elif template_id in ('executive_header', 'executive_suite'):
-            img = Image.new('RGB', (W, H), (255, 255, 255))
-            d = ImageDraw.Draw(img)
             b_h = 135
             d.rectangle([0, 0, W, b_h], fill=(38, 43, 48))
             draw_avatar(d, 375, 18, 80, 98, is_circle=False)
@@ -1395,13 +1740,249 @@ def get_template_preview(template_id: str, accent_hex: str = "#0284C7") -> str |
             d.text((25, 340), 'Retail Sales Associate (07/2016 - Current)', fill=(15, 23, 42), font=f_bold)
             d.text((25, 357), 'ABC Store, New Delhi', fill=(100, 116, 139), font=f_gray)
             d.text((30, 375), '• Controlled merchandising and boosted store revenue by ₹8,000/mo.\n• Promoted high customer satisfaction and store loyalty.', fill=(51, 65, 85), font=f_body, spacing=5)
-            buf = io.BytesIO()
-            img.save(buf, format='PNG')
-            return buf.getvalue()
-    except Exception:
-        pass
 
-    static_path = os.path.join(here, 'assets', 'templates', f'{template_id}.png')
-    if os.path.isfile(static_path):
-        return static_path
-    return os.path.join(here, 'assets', 'templates', 'sidebar_modern.png')
+        else:
+            tpl = get_template(template_id)
+            prof = get_dummy_profile(template_id)
+            header_layout = tpl.get("header_layout", "left")
+            rule_style = tpl.get("rule_style", "solid")
+            is_serif = tpl.get("font_family_pdf", "Helvetica") == "Times"
+            f_title = get_f('timesbd.ttf' if is_serif else 'arialbd.ttf', 17)
+            f_sub = get_f('timesi.ttf' if is_serif else 'arial.ttf', 9.5)
+            f_sec = get_f('timesbd.ttf' if is_serif else 'arialbd.ttf', 10.5)
+            f_item = get_f('timesbd.ttf' if is_serif else 'arialbd.ttf', 9.5)
+            f_txt = get_f('times.ttf' if is_serif else 'arial.ttf', 8.5)
+            f_sm = get_f('arial.ttf', 8)
+
+            def wrap_lines(text, max_chars=74):
+                words = (text or "").split()
+                lines, cur = [], ""
+                for w in words:
+                    if len(cur) + len(w) + 1 <= max_chars:
+                        cur = f"{cur} {w}".strip()
+                    else:
+                        if cur:
+                            lines.append(cur)
+                        cur = w
+                if cur:
+                    lines.append(cur)
+                return lines
+
+            def draw_sec_hdr(y_pos, label, color=accent_rgb, pad=26):
+                if rule_style == "pill":
+                    d.rounded_rectangle([pad, y_pos, W - pad, y_pos + 18], radius=4, fill=(
+                        min(255, color[0] + 215), min(255, color[1] + 215), min(255, color[2] + 215)
+                    ))
+                    d.text((pad + 7, y_pos + 3), label, fill=color, font=f_sec)
+                    return y_pos + 24
+                d.text((pad, y_pos), label, fill=color, font=f_sec)
+                ly = y_pos + 15
+                if rule_style == "thick":
+                    d.line([pad, ly, W - pad, ly], fill=color, width=2)
+                elif rule_style == "thin":
+                    d.line([pad, ly, W - pad, ly], fill=(30, 41, 59), width=1)
+                elif rule_style == "double":
+                    d.line([pad, ly, W - pad, ly], fill=color, width=1)
+                    d.line([pad, ly + 2, W - pad, ly + 2], fill=color, width=1)
+                else:
+                    d.line([pad, ly, W - pad, ly], fill=color, width=1)
+                return ly + 6
+
+            if header_layout == "soft_sidebar":
+                side_w = 158
+                tint = (
+                    min(255, int(accent_rgb[0] * 0.10 + 235)),
+                    min(255, int(accent_rgb[1] * 0.10 + 240)),
+                    min(255, int(accent_rgb[2] * 0.10 + 244)),
+                )
+                d.rectangle([0, 0, side_w, H], fill=tint)
+                d.line([side_w, 0, side_w, H], fill=accent_rgb, width=2)
+                d.text((16, 26), prof.get("name", "Candidate"), fill=(15, 23, 42), font=get_f('arialbd.ttf', 15))
+                if prof.get("headline"):
+                    for idx, hl in enumerate(wrap_lines(prof["headline"], 22)[:2]):
+                        d.text((16, 48 + idx * 12), hl, fill=accent_rgb, font=f_sm)
+                d.text((16, 86), 'CONTACT', fill=accent_rgb, font=f_sec)
+                d.line([16, 101, side_w - 14, 101], fill=accent_rgb, width=1)
+                c_lines = [prof.get("location", ""), prof.get("phone", ""), prof.get("email", "")]
+                d.text((16, 108), '\n'.join([c[:24] for c in c_lines if c]), fill=(51, 65, 85), font=f_sm, spacing=5)
+                d.text((16, 175), 'SKILLS', fill=accent_rgb, font=f_sec)
+                d.line([16, 190, side_w - 14, 190], fill=accent_rgb, width=1)
+                sy = 198
+                for cat, items in list(prof.get("skills", {}).items())[:3]:
+                    d.text((16, sy), cat[:22], fill=(15, 23, 42), font=f_bold)
+                    sy += 14
+                    for it in items[:4]:
+                        d.text((20, sy), f"• {it[:21]}", fill=(51, 65, 85), font=f_sm)
+                        sy += 12
+                    sy += 6
+
+                rx = side_w + 18
+                rw = W - rx - 18
+                ry = 26
+                d.text((rx, ry), 'PROFESSIONAL SUMMARY', fill=accent_rgb, font=f_sec)
+                d.line([rx, ry + 14, rx + rw, ry + 14], fill=accent_rgb, width=2)
+                ry += 22
+                for ln in wrap_lines(prof.get("summary", ""), 44)[:4]:
+                    d.text((rx, ry), ln, fill=(51, 65, 85), font=f_txt)
+                    ry += 12
+                ry += 10
+                d.text((rx, ry), 'EXPERIENCE', fill=accent_rgb, font=f_sec)
+                d.line([rx, ry + 14, rx + rw, ry + 14], fill=accent_rgb, width=2)
+                ry += 22
+                for e in prof.get("experience", [])[:2]:
+                    d.text((rx, ry), e.get("heading", "")[:40], fill=(15, 23, 42), font=f_item)
+                    ry += 13
+                    if e.get("date"):
+                        d.text((rx, ry), e["date"], fill=(100, 116, 139), font=f_sm)
+                        ry += 12
+                    for b in e.get("bullets", [])[:2]:
+                        for ln in wrap_lines(f"• {b}", 44)[:2]:
+                            d.text((rx + 4, ry), ln, fill=(51, 65, 85), font=f_txt)
+                            ry += 11
+                    ry += 8
+                if prof.get("education"):
+                    d.text((rx, ry), 'EDUCATION', fill=accent_rgb, font=f_sec)
+                    d.line([rx, ry + 14, rx + rw, ry + 14], fill=accent_rgb, width=2)
+                    ry += 22
+                    ed = prof["education"][0]
+                    d.text((rx, ry), ed.get("heading", "")[:42], fill=(15, 23, 42), font=f_item)
+                    if ed.get("sub"):
+                        d.text((rx, ry + 13), ed["sub"][:44], fill=(100, 116, 139), font=f_sm)
+            else:
+                y = 24
+                if header_layout == "word_center":
+                    d.text((W // 2, y + 6), prof.get("name", "CANDIDATE").upper(), fill=(15, 23, 42), font=get_f('arialbd.ttf', 18), anchor='mm')
+                    y += 22
+                    if prof.get("headline"):
+                        d.text((W // 2, y), prof["headline"], fill=accent_rgb, font=get_f('arialbd.ttf', 10), anchor='mm')
+                        y += 15
+                    c1 = "  •  ".join([x for x in (prof.get("location"), prof.get("phone"), prof.get("email")) if x])
+                    d.text((W // 2, y), c1[:82], fill=(55, 65, 81), font=f_sm, anchor='mm')
+                    y += 13
+                    links = []
+                    if prof.get("github"):
+                        links.append(f"GitHub: {prof['github']}")
+                    if prof.get("linkedin"):
+                        links.append(f"LinkedIn: {prof['linkedin']}")
+                    if links:
+                        d.text((W // 2, y), "  •  ".join(links)[:82], fill=accent_rgb, font=f_sm, anchor='mm')
+                        y += 12
+                    d.line([26, y + 2, W - 26, y + 2], fill=accent_rgb, width=2)
+                    y += 10
+                elif header_layout == "center":
+                    d.text((W // 2, y + 6), prof.get("name", "Candidate").upper(), fill=accent_rgb, font=f_title, anchor='mm')
+                    y += 21
+                    if prof.get("headline"):
+                        d.text((W // 2, y), prof["headline"], fill=(55, 65, 81), font=f_sub, anchor='mm')
+                        y += 14
+                    c_line = " | ".join([x for x in (prof.get("location"), prof.get("phone"), prof.get("email")) if x])
+                    d.text((W // 2, y), c_line[:80], fill=(75, 85, 99), font=f_sm, anchor='mm')
+                    y += 12
+                    d.line([26, y + 2, W - 26, y + 2], fill=accent_rgb, width=1)
+                    y += 9
+                elif header_layout == "split":
+                    d.rectangle([0, 0, W, 6], fill=accent_rgb)
+                    y = 20
+                    d.text((26, y), prof.get("name", "Candidate"), fill=accent_rgb, font=f_title)
+                    d.text((W - 26, y + 4), prof.get("location", ""), fill=(75, 85, 99), font=f_sm, anchor='ra')
+                    y += 22
+                    d.text((26, y), f"{prof.get('email', '')}  |  {prof.get('phone', '')}", fill=(55, 65, 81), font=f_sm)
+                    y += 14
+                    d.line([26, y, W - 26, y], fill=accent_rgb, width=1)
+                    y += 10
+                else:
+                    d.rectangle([0, 0, W, 6], fill=accent_rgb)
+                    y = 18
+                    d.text((26, y), prof.get("name", "Candidate"), fill=(15, 23, 42), font=f_title)
+                    y += 21
+                    if prof.get("headline"):
+                        d.text((26, y), prof["headline"], fill=accent_rgb, font=get_f('arialbd.ttf', 9.5))
+                        y += 14
+                    c_line = "  •  ".join([x for x in (prof.get("email"), prof.get("phone"), prof.get("location"), prof.get("github")) if x])
+                    d.text((26, y), c_line[:82], fill=(71, 85, 105), font=f_sm)
+                    y += 14
+
+                # Summary
+                if prof.get("summary"):
+                    y = draw_sec_hdr(y, "PROFESSIONAL SUMMARY")
+                    for ln in wrap_lines(prof["summary"], 76)[:3]:
+                        d.text((26, y), ln, fill=(51, 65, 85), font=f_txt)
+                        y += 11
+                    y += 6
+
+                # Order: skills_first puts skills & projects first; word_ats_pro puts skills & projects before experience
+                order = ("skills", "projects", "experience", "education") if template_id in ("word_ats_pro", "skills_first_modern") else ("skills", "experience", "projects", "education")
+                for sec_key in order:
+                    if y > H - 65:
+                        break
+                    if sec_key == "skills" and prof.get("skills"):
+                        y = draw_sec_hdr(y, "TECHNICAL SKILLS" if template_id in ("word_ats_pro", "modern_tech", "data_science_ai", "faang_minimal") else "CORE SKILLS")
+                        for cat, items in list(prof["skills"].items())[:4]:
+                            line = f"{cat}: {', '.join(items)}"
+                            for ln in wrap_lines(line, 76)[:1]:
+                                d.text((26, y), ln, fill=(30, 41, 59), font=f_txt)
+                                y += 11
+                        y += 6
+                    elif sec_key == "projects" and prof.get("projects"):
+                        hdr = "AI / ML & SOFTWARE PROJECTS" if template_id == "word_ats_pro" else "PROJECTS"
+                        y = draw_sec_hdr(y, hdr)
+                        for pr in prof["projects"][:2]:
+                            d.text((26, y), pr.get("heading", "")[:62], fill=(15, 23, 42), font=f_item)
+                            if pr.get("date"):
+                                d.text((W - 26, y + 1), pr["date"][:28], fill=accent_rgb, font=f_sm, anchor='ra')
+                            y += 12
+                            for b in pr.get("bullets", [])[:2]:
+                                for ln in wrap_lines(f"• {b}", 74)[:2]:
+                                    d.text((32, y), ln, fill=(51, 65, 85), font=f_txt)
+                                    y += 11
+                            y += 4
+                        y += 4
+                    elif sec_key == "experience" and prof.get("experience"):
+                        y = draw_sec_hdr(y, "EXPERIENCE")
+                        for e in prof["experience"][:2]:
+                            d.text((26, y), e.get("heading", "")[:56], fill=(15, 23, 42), font=f_item)
+                            if e.get("date"):
+                                d.text((W - 26, y + 1), e["date"], fill=(100, 116, 139), font=f_sm, anchor='ra')
+                            y += 12
+                            if e.get("sub"):
+                                d.text((26, y), e["sub"][:66], fill=(100, 116, 139), font=f_sm)
+                                y += 11
+                            for b in e.get("bullets", [])[:2]:
+                                for ln in wrap_lines(f"• {b}", 74)[:2]:
+                                    d.text((32, y), ln, fill=(51, 65, 85), font=f_txt)
+                                    y += 11
+                            y += 4
+                        y += 4
+                    elif sec_key == "education" and prof.get("education"):
+                        y = draw_sec_hdr(y, "EDUCATION")
+                        for ed in prof["education"][:2]:
+                            d.text((26, y), ed.get("heading", "")[:56], fill=(15, 23, 42), font=f_item)
+                            if ed.get("date"):
+                                d.text((W - 26, y + 1), ed["date"], fill=(100, 116, 139), font=f_sm, anchor='ra')
+                            y += 12
+                            if ed.get("sub"):
+                                d.text((26, y), ed["sub"][:68], fill=(100, 116, 139), font=f_sm)
+                                y += 11
+                        y += 4
+
+                if y < H - 42 and (prof.get("certifications") or prof.get("languages")):
+                    hdr = "CERTIFICATIONS & LANGUAGES" if prof.get("languages") else "CERTIFICATIONS"
+                    y = draw_sec_hdr(y, hdr)
+                    if prof.get("certifications"):
+                        d.text((26, y), f"Certifications: {' • '.join(prof['certifications'])}"[:76], fill=(51, 65, 85), font=f_txt)
+                        y += 11
+                    if prof.get("languages"):
+                        d.text((26, y), f"Languages: {' • '.join(prof['languages'])}"[:76], fill=(51, 65, 85), font=f_txt)
+
+        buf = io.BytesIO()
+        img.save(buf, format='PNG')
+        return buf.getvalue()
+
+    except Exception:
+        fallback_img = Image.new('RGB', (480, 660), (255, 255, 255))
+        d_fb = ImageDraw.Draw(fallback_img)
+        d_fb.rectangle([0, 0, 480, 80], fill=(2, 132, 199))
+        d_fb.text((240, 40), 'Resume Template', fill=(255, 255, 255), anchor='mm')
+        buf = io.BytesIO()
+        fallback_img.save(buf, format='PNG')
+        return buf.getvalue()

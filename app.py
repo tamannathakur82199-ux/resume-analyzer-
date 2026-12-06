@@ -16,438 +16,42 @@ from resume_builder import (build_resume_docx, build_resume_pdf, build_tailored_
                             is_ph, profile_from_fields)
 from resume_parser import extract_text, parse_resume
 try:
-    from resume_templates import (COLOR_PALETTE, DUMMY_PROFILES, RESUME_TEMPLATES,
-                                  get_dummy_profile, get_template, hex_to_rgb,
-                                  profile_to_form_text, render_template_html,
-                                  render_template_thumbnail)
+    from resume_templates import (COLOR_PALETTE, RESUME_TEMPLATES,
+                                  get_dummy_profile, get_template,
+                                  get_template_preview, profile_to_form_text)
     HAS_TEMPLATES = True
 except ImportError:
-    HAS_TEMPLATES = True
+    HAS_TEMPLATES = False
     COLOR_PALETTE = [
-        {"id": "rainbow", "name": "Default Theme", "hex": "#0284C7", "is_rainbow": True, "title": "Rainbow Palette"},
-        {"id": "charcoal", "name": "Charcoal Slate", "hex": "#52525B", "rgb": (82, 82, 91), "title": "Charcoal"},
-        {"id": "navy", "name": "Deep Royal Navy", "hex": "#1E3A8A", "rgb": (30, 58, 138), "title": "Royal Navy"},
-        {"id": "purple", "name": "Royal Violet", "hex": "#7C3AED", "rgb": (124, 58, 237), "title": "Purple"},
         {"id": "blue", "name": "Cerulean Blue", "hex": "#0284C7", "rgb": (2, 132, 199), "title": "Cerulean Blue"},
-        {"id": "teal", "name": "Emerald Teal", "hex": "#0D9488", "rgb": (13, 148, 136), "title": "Teal"},
-        {"id": "green", "name": "Forest Green", "hex": "#15803D", "rgb": (21, 128, 61), "title": "Forest Green"},
-        {"id": "rust", "name": "Brick Crimson", "hex": "#991B1B", "rgb": (153, 27, 27), "title": "Rust / Red"},
-        {"id": "coral", "name": "Sunset Coral", "hex": "#FB923C", "rgb": (251, 146, 60), "title": "Coral / Peach"},
-        {"id": "yellow", "name": "Amber Gold", "hex": "#F59E0B", "rgb": (245, 158, 11), "title": "Golden Yellow"},
-        {"id": "monochrome", "name": "Minimalist Black", "hex": "#18181B", "rgb": (24, 24, 27), "is_mono": True, "title": "No Color / Monochrome"},
     ]
-
-    def hex_to_rgb(hex_str: str) -> tuple[int, int, int]:
-        hex_str = hex_str.lstrip("#")
-        if len(hex_str) == 6:
-            return tuple(int(hex_str[i:i+2], 16) for i in (0, 2, 4))
-        return (31, 56, 100)
-
     RESUME_TEMPLATES = {
         "sidebar_modern": {"id": "sidebar_modern", "name": "Modern Two-Column Sidebar", "badge": "Studio Favorite", "category": "Modern / Two-Column", "icon": "📄", "accent_hex": "#0284C7", "accent_rgb": (2, 132, 199), "font_family_docx": "Arial", "font_family_pdf": "Helvetica", "header_layout": "sidebar", "rule_style": "thick", "bullet_style": "disc"},
-        "classic_serif": {"id": "classic_serif", "name": "Classic Centered Serif", "badge": "100% ATS Scannable", "category": "Traditional / ATS", "icon": "🏛️", "accent_hex": "#1F3864", "accent_rgb": (31, 56, 100), "font_family_docx": "Georgia", "font_family_pdf": "Times", "header_layout": "center", "rule_style": "solid", "bullet_style": "disc"},
-        "top_banner": {"id": "top_banner", "name": "Modern Top Accent Banner", "badge": "Visual Impact", "category": "Contemporary / Banner", "icon": "🎨", "accent_hex": "#15803D", "accent_rgb": (21, 128, 61), "font_family_docx": "Calibri", "font_family_pdf": "Helvetica", "header_layout": "top_banner", "rule_style": "pill", "bullet_style": "disc"},
-        "executive_header": {"id": "executive_header", "name": "Executive Dark Banner", "badge": "Executive Suite", "category": "Management / Executive", "icon": "👑", "accent_hex": "#1E293B", "accent_rgb": (30, 41, 59), "font_family_docx": "Georgia", "font_family_pdf": "Helvetica", "header_layout": "dark_header", "rule_style": "double", "bullet_style": "square"},
-        "modern_tech": {"id": "modern_tech", "name": "Modern Tech & Cloud", "badge": "Devs & Cloud", "category": "Engineering & IT", "icon": "⚡", "accent_hex": "#0284C7", "accent_rgb": (2, 132, 199), "font_family_docx": "Arial", "font_family_pdf": "Helvetica", "header_layout": "left", "rule_style": "thick", "bullet_style": "arrow"},
-        "creative_designer": {"id": "creative_designer", "name": "Creative Studio & UI/UX", "badge": "Designers & Portfolio", "category": "Design & Creative", "icon": "🖌️", "accent_hex": "#7C3AED", "accent_rgb": (124, 58, 237), "font_family_docx": "Calibri", "font_family_pdf": "Helvetica", "header_layout": "left", "rule_style": "pill", "bullet_style": "circle"},
-        "ivy_academic": {"id": "ivy_academic", "name": "Ivy Academic & Research", "badge": "PhD, Papers & Grants", "category": "Academia & Research", "icon": "🎓", "accent_hex": "#881337", "accent_rgb": (136, 19, 55), "font_family_docx": "Georgia", "font_family_pdf": "Times", "header_layout": "center", "rule_style": "solid", "bullet_style": "dash"},
-        "emerald_finance": {"id": "emerald_finance", "name": "Emerald Professional (Finance)", "badge": "Banking & Advisory", "category": "Finance & Consulting", "icon": "📈", "accent_hex": "#065F46", "accent_rgb": (6, 95, 70), "font_family_docx": "Calibri", "font_family_pdf": "Helvetica", "header_layout": "center", "rule_style": "solid", "bullet_style": "disc"},
-        "compact_fresher": {"id": "compact_fresher", "name": "Compact 1-Page (Fresher)", "badge": "Guaranteed 1-Page", "category": "Students & Entry-Level", "icon": "🌱", "accent_hex": "#0D9488", "accent_rgb": (13, 148, 136), "font_family_docx": "Arial", "font_family_pdf": "Helvetica", "header_layout": "center", "rule_style": "minimal", "bullet_style": "disc"},
-        "data_science_ai": {"id": "data_science_ai", "name": "Data Science & AI Specialist", "badge": "ML, LLMs & Analytics", "category": "AI, ML & Big Data", "icon": "🤖", "accent_hex": "#2563EB", "accent_rgb": (37, 99, 235), "font_family_docx": "Consolas", "font_family_pdf": "Helvetica", "header_layout": "left", "rule_style": "thick", "bullet_style": "arrow"},
-        "startup_growth": {"id": "startup_growth", "name": "Startup Product & Growth", "badge": "0-to-1 & Scale", "category": "Product & Growth", "icon": "🚀", "accent_hex": "#EA580C", "accent_rgb": (234, 88, 12), "font_family_docx": "Calibri", "font_family_pdf": "Helvetica", "header_layout": "left", "rule_style": "pill", "bullet_style": "disc"},
-        "euro_international": {"id": "euro_international", "name": "Europass Modern International", "badge": "Global Standards", "category": "International Careers", "icon": "🌍", "accent_hex": "#1D4ED8", "accent_rgb": (29, 78, 216), "font_family_docx": "Arial", "font_family_pdf": "Helvetica", "header_layout": "split", "rule_style": "solid", "bullet_style": "dash"},
     }
 
     def get_template(tid: str) -> dict:
         return RESUME_TEMPLATES.get(tid, RESUME_TEMPLATES["sidebar_modern"])
 
-    DUMMY_PROFILES = {
-        "sidebar_modern": {
-            "name": "Saanvi Patel",
-            "email": "saanvipatel@sample.in",
-            "phone": "+91 97170 54977",
-            "location": "New Delhi, India 110014",
-            "linkedin": "linkedin.com/in/saanvi-patel-sales",
-            "github": "",
-            "summary": "Motivated Retail Sales Associate with 5 years of experience boosting sales and customer loyalty through individualized service. Resourceful expert at training customer needs, directing to desirable merchandise and upselling to meet sales quotas. Committed to strengthening customer experience with positivity and professionalism when answering inquiries and processing sales.",
-            "skills": {
-                "Core Skills": ["Stock opening and closing", "Sales expertise", "Accurate Money Handling", "Store Merchandising", "Loss prevention", "Product promotions"],
-                "Customer Operations": ["POS Terminal Operation", "Inventory Audits", "Customer Retention", "Conflict Resolution", "Merchandising Displays"],
-            },
-            "experience": [
-                {
-                    "heading": "Retail Sales Associate",
-                    "date": "07/2016 - Current",
-                    "sub": "ABC Store, New Delhi",
-                    "bullets": [
-                        "Effectively upsold products by introducing accessories and other add-ons, adding ₹8,000 to average monthly sales.",
-                        "Maintained 95%+ positive customer feedback and repeat visit loyalty.",
-                        "Used consultant sales approach to understand customer needs and recommend relevant product offerings.",
-                    ],
-                },
-                {
-                    "heading": "Barista",
-                    "date": "01/2015 - 06/2016",
-                    "sub": "Starbucks, New Delhi",
-                    "bullets": [
-                        "Created over 60 drinks per hour with consistently positive customer satisfaction scores.",
-                        "Greeted customers, took orders and prepared drinks to exact standards.",
-                        "Handled cash register transactions with zero variance.",
-                    ],
-                },
-            ],
-            "education": [
-                {"heading": "Diploma: Financial Accounting", "date": "June 2016", "sub": "Oxford Business Institute & Oxford School of English, New Delhi, India", "bullets": []}
-            ],
-            "certifications": ["Certified Retail Customer Specialist", "Advanced Point-of-Sale (POS) Operations"],
-            "achievements": ["Top Sales Performer Q3 2024", "Employee of the Month (Twice)"],
-        }
-    }
-
     def get_dummy_profile(tid: str) -> dict:
-        return DUMMY_PROFILES.get(tid, DUMMY_PROFILES["sidebar_modern"])
+        return {}
 
     def profile_to_form_text(profile: dict) -> dict:
         return {}
 
-    def render_template_html(p: dict, tid: str = "", custom_accent_hex: str = "") -> str:
-        return ""
-
-    _FALLBACK_AVATAR = """<svg viewBox="0 0 80 90" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;"><rect width="80" height="90" fill="#E2E8F0" rx="3"/><path d="M22 34 C22 14, 58 14, 58 34 C58 52, 54 62, 53 66 C49 66, 47 54, 46 48 C34 48, 32 66, 27 66 C26 62, 22 52, 22 34 Z" fill="#475569"/><path d="M35 44 L45 44 L47 56 L33 56 Z" fill="#CBD5E1"/><path d="M28 32 C28 22, 52 22, 52 32 C52 42, 47 48, 40 48 C33 48, 28 42, 28 32 Z" fill="#F8FAFC"/><path d="M24 32 C26 20, 39 20, 40 26 C41 20, 54 20, 56 32 C58 42, 54 50, 52 54 C50 44, 48 30, 40 30 C32 30, 30 44, 28 54 C26 50, 22 42, 24 32 Z" fill="#334155"/><path d="M16 82 C18 64, 28 56, 40 56 C52 56, 62 64, 64 82 Z" fill="#64748B"/></svg>"""
-    _FALLBACK_AVATAR_CIRCLE = """<svg viewBox="0 0 80 80" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;"><circle cx="40" cy="40" r="39" fill="#E2E8F0"/><path d="M22 30 C22 14, 58 14, 58 30 C58 48, 54 58, 53 62 C49 62, 47 50, 46 44 C34 44, 32 62, 27 62 C26 58, 22 48, 22 30 Z" fill="#475569"/><path d="M35 40 L45 40 L47 52 L33 52 Z" fill="#CBD5E1"/><path d="M28 28 C28 18, 52 18, 52 28 C52 38, 47 44, 40 44 C33 44, 28 38, 28 28 Z" fill="#F8FAFC"/><path d="M24 28 C26 16, 39 16, 40 22 C41 16, 54 16, 56 28 C58 38, 54 46, 52 50 C50 40, 48 26, 40 26 C32 26, 30 40, 28 50 C26 46, 22 38, 24 28 Z" fill="#334155"/><path d="M16 78 C18 60, 28 52, 40 52 C52 52, 62 60, 64 78 Z" fill="#64748B"/></svg>"""
-
-    def render_template_thumbnail(template_id: str, accent_hex: str = "", is_selected: bool = False) -> str:
-        tpl = get_template(template_id)
-        color = accent_hex if accent_hex and accent_hex != "#0284C7_rainbow" else tpl["accent_hex"]
-        name = "Saanvi Patel"
-        selected_border = "border: 2px solid #0284c7; box-shadow: 0 4px 14px rgba(2, 132, 199, 0.28);" if is_selected else "border: 1px solid #cbd5e1; box-shadow: 0 2px 6px rgba(0,0,0,0.05);"
-        selected_badge = '<div style="position:absolute; top:8px; right:8px; background:#0284c7; color:#fff; font-size:10px; font-weight:700; padding:2px 7px; border-radius:12px; z-index:10; box-shadow:0 1px 4px rgba(0,0,0,0.2);">✓ Selected</div>' if is_selected else ''
-
-        if template_id == "sidebar_modern":
-            sidebar_bg = color if color and color != "#0284C7" else "#1b4d6b"
-            inner = f"""
-            <div style="display:flex; height:100%; width:100%; font-family:'Segoe UI', Inter, sans-serif; font-size:7px; background:#ffffff;">
-              <div style="width:33%; background:{sidebar_bg}; color:#ffffff; padding:10px 8px; box-sizing:border-box; display:flex; flex-direction:column; align-items:center;">
-                <div style="width:38px; height:38px; border-radius:50%; overflow:hidden; margin-bottom:6px; border:1.5px solid rgba(255,255,255,0.4);">{_FALLBACK_AVATAR_CIRCLE}</div>
-                <div style="font-size:10.5px; font-weight:800; text-align:center; line-height:1.15; color:#ffffff; margin-bottom:2px;">{name}</div>
-                <div style="font-size:7px; opacity:0.85; text-align:center; margin-bottom:8px;">Profession</div>
-                <div style="width:100%; font-size:7.5px; font-weight:700; border-bottom:1px solid rgba(255,255,255,0.3); padding-bottom:1px; margin-bottom:3px; text-transform:uppercase;">Contact</div>
-                <div style="width:100%; font-size:6px; opacity:0.92; margin-bottom:8px; line-height:1.25;">
-                  <div>New Delhi, India, 110014</div>
-                  <div>+91 97170 54977</div>
-                  <div>saanvipatel@sample.in</div>
-                </div>
-                <div style="width:100%; font-size:7.5px; font-weight:700; border-bottom:1px solid rgba(255,255,255,0.3); padding-bottom:1px; margin-bottom:3px; text-transform:uppercase;">Skills</div>
-                <div style="width:100%; font-size:6px; opacity:0.92; line-height:1.3;">
-                  <div>• Stock opening and closing</div>
-                  <div>• Sales expertise</div>
-                  <div>• Accurate Money Handling</div>
-                  <div>• Store Merchandising</div>
-                  <div>• Loss prevention</div>
-                </div>
-              </div>
-              <div style="width:67%; background:#ffffff; padding:10px 10px; box-sizing:border-box; overflow:hidden;">
-                <div style="font-size:8.5px; font-weight:800; color:{sidebar_bg}; margin-bottom:2px;">Education</div>
-                <div style="font-size:6px; color:#64748b; margin-bottom:1px;">June 2016 <strong style="color:#0f172a; margin-left:3px; font-size:6.8px;">Diploma: Financial Accounting</strong></div>
-                <div style="font-size:5.8px; color:#475569; margin-bottom:5px;">Oxford Business Institute, New Delhi</div>
-                <div style="font-size:5.8px; color:#475569; line-height:1.25; margin-bottom:6px; border-left:2px solid {sidebar_bg}30; padding-left:4px;">
-                  Motivated Sales Associate with 5 years of experience boosting sales and customer loyalty through individualized service.
-                </div>
-                <div style="font-size:8.5px; font-weight:800; color:{sidebar_bg}; margin-bottom:2px;">Work History</div>
-                <div style="font-size:6px; color:#64748b;">2016-07 - Current <strong style="color:#0f172a; margin-left:3px; font-size:6.8px;">Retail Sales Associate</strong></div>
-                <div style="font-size:5.8px; color:#64748b; margin-bottom:2px;">ABC Store, New Delhi</div>
-                <div style="font-size:5.8px; color:#334155; line-height:1.25; margin-bottom:5px;">
-                  <div>• Effectively upsold products, adding ₹8,000 monthly.</div>
-                  <div>• Maintained top positive customer reviews.</div>
-                </div>
-                <div style="font-size:6px; color:#64748b;">2015-01 - 2016-06 <strong style="color:#0f172a; margin-left:3px; font-size:6.8px;">Barista</strong></div>
-                <div style="font-size:5.8px; color:#64748b; margin-bottom:2px;">Starbucks - New Delhi</div>
-                <div style="font-size:5.8px; color:#334155; line-height:1.25;">
-                  <div>• Handled peak transactions with zero error.</div>
-                </div>
-              </div>
-            </div>
-            """
-        elif template_id in ("classic_serif", "classic_ats"):
-            inner = f"""
-            <div style="height:100%; width:100%; background:#ffffff; padding:12px 14px; box-sizing:border-box; font-family:'Times New Roman', Georgia, serif; text-align:center; overflow:hidden;">
-              <div style="font-size:13px; font-weight:800; letter-spacing:0.06em; color:#0f172a; text-transform:uppercase;">SAANVI PATEL</div>
-              <div style="font-size:7px; color:#475569; font-style:italic; margin-top:1px;">PROFESSION</div>
-              <div style="font-size:6px; color:#64748b; margin-top:2px;">New Delhi, India 110014 | +91 97170 54977 | saanvipatel@sample.in</div>
-              <div style="border-top:1.5px solid #0f172a; border-bottom:0.5px solid #0f172a; height:2px; margin:4px 0 6px 0;"></div>
-              <div style="font-size:7.5px; font-weight:800; color:#0f172a; text-transform:uppercase; margin-bottom:2px;">EDUCATION</div>
-              <div style="font-size:6.8px; font-weight:700; color:#1e293b;">Diploma: Financial Accounting, June 2016</div>
-              <div style="font-size:5.8px; color:#64748b; margin-bottom:5px;">Oxford Business Institute, New Delhi</div>
-              <div style="font-size:7.5px; font-weight:800; color:#0f172a; text-transform:uppercase; margin-bottom:2px;">PROFESSIONAL SUMMARY</div>
-              <div style="font-size:5.8px; color:#475569; text-align:justify; line-height:1.25; margin-bottom:5px;">Motivated Sales Associate with 5 years of experience boosting sales and customer loyalty.</div>
-              <div style="font-size:7.5px; font-weight:800; color:#0f172a; text-transform:uppercase; margin-bottom:2px;">SKILLS</div>
-              <div style="display:flex; justify-content:space-between; font-size:5.8px; color:#334155; text-align:left; margin-bottom:5px; padding:0 12px;">
-                <div>• Stock opening and closing<br>• Accurate Money Handling</div>
-                <div>• Sales expertise<br>• Store Merchandising</div>
-              </div>
-              <div style="font-size:7.5px; font-weight:800; color:#0f172a; text-transform:uppercase; margin-bottom:2px;">WORK HISTORY</div>
-              <div style="font-size:6.8px; font-weight:700; color:#1e293b; text-align:left;">Retail Sales Associate (07/2016 - Current)</div>
-              <div style="font-size:5.8px; color:#475569; text-align:left; line-height:1.25;"><div>• Effectively upsold products, adding ₹8,000 to monthly sales.</div></div>
-            </div>
-            """
-        elif template_id == "top_banner":
-            banner_green = color if color and color != "#0284C7" else "#65a30d"
-            inner = f"""
-            <div style="height:100%; width:100%; background:#ffffff; box-sizing:border-box; display:flex; flex-direction:column; font-family:'Segoe UI', Inter, sans-serif; overflow:hidden;">
-              <div style="background:{banner_green}; color:#ffffff; padding:10px 12px; display:flex; justify-content:space-between; align-items:center;">
-                <div>
-                  <div style="font-size:13px; font-weight:800; color:#ffffff; line-height:1.1;">{name}</div>
-                  <div style="font-size:7px; color:rgba(255,255,255,0.9); margin-top:2px; margin-bottom:4px;">Profession</div>
-                  <div style="font-size:5.8px; color:rgba(255,255,255,0.95); line-height:1.3;">
-                    <div>📍 New Delhi, India 110014</div>
-                    <div>📞 +91 97170 54977</div>
-                    <div>✉️ saanvipatel@sample.in</div>
-                  </div>
-                </div>
-                <div style="width:40px; height:46px; border-radius:3px; overflow:hidden; border:1.5px solid rgba(255,255,255,0.6);">{_FALLBACK_AVATAR}</div>
-              </div>
-              <div style="padding:8px 12px; flex:1; background:#ffffff;">
-                <div style="display:flex; align-items:center; gap:4px; font-size:7.5px; font-weight:800; color:{banner_green}; text-transform:uppercase; margin-bottom:2px;"><span style="color:{banner_green};">●</span> Education</div>
-                <div style="font-size:6.8px; font-weight:700; color:#1e293b;">Diploma: Financial Accounting</div>
-                <div style="font-size:5.8px; color:#64748b; margin-bottom:5px;">Oxford Business Institute, New Delhi (June 2016)</div>
-                <div style="display:flex; align-items:center; gap:4px; font-size:7.5px; font-weight:800; color:{banner_green}; text-transform:uppercase; margin-bottom:2px;"><span style="color:{banner_green};">●</span> Work History</div>
-                <div style="font-size:6.8px; font-weight:700; color:#1e293b;">Retail Sales Associate (07/2016 - Current)</div>
-                <div style="font-size:5.8px; color:#475569; line-height:1.25;"><div>• Boosted monthly sales volume by ₹8,000 via add-ons.</div></div>
-              </div>
-            </div>
-            """
-        elif template_id in ("executive_header", "executive_suite"):
-            inner = f"""
-            <div style="height:100%; width:100%; background:#ffffff; box-sizing:border-box; display:flex; flex-direction:column; font-family:'Segoe UI', Inter, sans-serif; overflow:hidden;">
-              <div style="background:#262b30; color:#ffffff; padding:10px 12px; display:flex; justify-content:space-between; align-items:center;">
-                <div>
-                  <div style="font-size:13px; font-weight:800; color:#ffffff; line-height:1.1;">{name}</div>
-                  <div style="font-size:7px; color:rgba(255,255,255,0.7); margin-top:2px; margin-bottom:4px;">Profession</div>
-                  <div style="font-size:5.8px; color:rgba(255,255,255,0.85); line-height:1.3;">
-                    <div>Address: New Delhi, India 110014</div>
-                    <div>Phone: +91 97170 54977</div>
-                    <div>Email: saanvipatel@sample.in</div>
-                  </div>
-                </div>
-                <div style="width:40px; height:46px; border-radius:3px; overflow:hidden; border:1px solid rgba(255,255,255,0.3);">{_FALLBACK_AVATAR}</div>
-              </div>
-              <div style="padding:8px 12px; flex:1; background:#ffffff;">
-                <div style="display:flex; align-items:center; gap:4px; font-size:7.5px; font-weight:800; color:#1e293b; text-transform:uppercase; margin-bottom:2px;"><span style="color:{color};">◆</span> Education</div>
-                <div style="font-size:6.8px; font-weight:700; color:#1e293b;">Diploma: Financial Accounting, June 2016</div>
-                <div style="font-size:5.8px; color:#64748b; margin-bottom:5px;">Oxford Business Institute, New Delhi</div>
-                <div style="display:flex; align-items:center; gap:4px; font-size:7.5px; font-weight:800; color:#1e293b; text-transform:uppercase; margin-bottom:2px;"><span style="color:{color};">◆</span> Work History</div>
-                <div style="font-size:6.8px; font-weight:700; color:#1e293b;">Retail Sales Associate (07/2016 - Current)</div>
-                <div style="font-size:5.8px; color:#475569; line-height:1.25;"><div>• Controlled merchandising and boosted revenue.</div></div>
-              </div>
-            </div>
-            """
-        else:
-            inner = f"""
-            <div style="height:100%; width:100%; background:#ffffff; padding:12px; box-sizing:border-box;">
-              <div style="display:flex; justify-content:space-between; align-items:baseline; border-bottom:2px solid {color}; padding-bottom:4px; margin-bottom:6px;">
-                <span style="font-size:11px; font-weight:800; color:{color};">{tpl['name']}</span>
-                <span style="font-size:6px; color:#64748b;">[{tpl['badge']}]</span>
-              </div>
-              <div style="font-size:7px; font-weight:700; color:#1e293b; margin-bottom:2px;">{name}</div>
-              <div style="font-size:6px; color:#64748b; margin-bottom:6px;">New Delhi, India | +91 97170 54977</div>
-            </div>
-            """
-        return f"""
-        <div style="position:relative; width:100%; height:320px; border-radius:6px; overflow:hidden; {selected_border} transition:all 0.2s ease-in-out; margin-bottom:6px; background:#ffffff;">
-          {selected_badge}
-          {inner}
-        </div>
-        """
+    def get_template_preview(template_id: str, accent_hex: str = "#0284C7") -> bytes:
+        return b""
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SAMPLE_JD = os.path.join(HERE, "sample_data", "job_description.txt")
 DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
 
-def get_template_preview(template_id: str, accent_hex: str = "#0284C7") -> bytes:
-    """Returns in-memory PNG bytes for Streamlit st.image (100% reliable, no disk dependencies, no HTML code)."""
-    import io
-    try:
-        from PIL import Image, ImageDraw, ImageFont
-        accent_rgb = hex_to_rgb(accent_hex)
-        W, H = 480, 660
-
-        def get_f(name='arial.ttf', size=12):
-            for candidate in [name, 'Arial.ttf', 'calibri.ttf', 'DejaVuSans.ttf', 'times.ttf', 'Times.ttf']:
-                try:
-                    return ImageFont.truetype(candidate, size)
-                except Exception:
-                    continue
-            return ImageFont.load_default()
-
-        def draw_avatar(draw, x, y, w, h, is_circle=False):
-            if is_circle:
-                draw.ellipse([x, y, x + w, y + h], fill=(226, 232, 240), outline=(255, 255, 255), width=2)
-            else:
-                draw.rounded_rectangle([x, y, x + w, y + h], radius=4, fill=(226, 232, 240), outline=(255, 255, 255), width=1)
-            draw.ellipse([x + w*0.25, y + h*0.14, x + w*0.75, y + h*0.75], fill=(71, 85, 105))
-            draw.rectangle([x + w*0.42, y + h*0.5, x + w*0.58, y + h*0.68], fill=(203, 213, 225))
-            draw.ellipse([x + w*0.32, y + h*0.26, x + w*0.68, y + h*0.58], fill=(248, 250, 252))
-            draw.chord([x + w*0.28, y + h*0.18, x + w*0.72, y + h*0.44], start=180, end=360, fill=(51, 65, 85))
-            draw.pieslice([x + w*0.1, y + h*0.62, x + w*0.9, y + h*1.15], start=180, end=360, fill=(100, 116, 139))
-
-        f_body = get_f('arial.ttf', 9)
-        f_bold = get_f('arialbd.ttf', 10)
-        f_head = get_f('arialbd.ttf', 12)
-        f_gray = get_f('arial.ttf', 9)
-        f_serif_title = get_f('timesbd.ttf', 18)
-        f_serif_sub = get_f('times.ttf', 10)
-
-        img = Image.new('RGB', (W, H), (255, 255, 255))
-        d = ImageDraw.Draw(img)
-
-        if template_id == 'sidebar_modern':
-            side_w = 160
-            d.rectangle([0, 0, side_w, H], fill=accent_rgb)
-            draw_avatar(d, 45, 25, 70, 70, is_circle=True)
-            d.text((80, 105), 'Saanvi Patel', fill=(255, 255, 255), font=get_f('arialbd.ttf', 16), anchor='mm')
-            d.text((80, 125), 'Profession', fill=(220, 230, 245), font=get_f('arial.ttf', 10), anchor='mm')
-            d.line([15, 142, side_w - 15, 142], fill=(255, 255, 255, 100), width=1)
-            d.text((15, 150), 'CONTACT', fill=(255, 255, 255), font=get_f('arialbd.ttf', 11))
-            d.text((15, 170), 'New Delhi, India 110014\n+91 97170 54977\nsaanvipatel@sample.in', fill=(235, 245, 255), font=f_gray, spacing=5)
-            d.line([15, 235, side_w - 15, 235], fill=(255, 255, 255, 100), width=1)
-            d.text((15, 245), 'SKILLS', fill=(255, 255, 255), font=get_f('arialbd.ttf', 11))
-            skills = ['• Stock opening & closing', '• Sales expertise', '• Accurate Money Handling', '• Store Merchandising', '• Loss prevention']
-            d.text((15, 268), '\n'.join(skills), fill=(235, 245, 255), font=f_gray, spacing=6)
-            rx = 180
-            d.text((rx, 25), 'Education', fill=accent_rgb, font=get_f('arialbd.ttf', 13))
-            d.text((rx, 50), 'June 2016   Diploma: Financial Accounting', fill=(15, 23, 42), font=f_bold)
-            d.text((rx, 68), 'Oxford Business Institute, New Delhi', fill=(100, 116, 139), font=f_gray)
-            d.rectangle([rx, 90, rx + 285, 165], fill=(248, 250, 252))
-            d.line([rx, 90, rx, 165], fill=accent_rgb, width=3)
-            sum_text = 'Motivated Sales Associate with 5 years of experience boosting sales\nand customer loyalty through individualized service. Resourceful expert\nat training customer needs and meeting sales quotas.'
-            d.text((rx + 10, 98), sum_text, fill=(71, 85, 105), font=f_body, spacing=5)
-            d.text((rx, 185), 'Work History', fill=accent_rgb, font=get_f('arialbd.ttf', 13))
-            d.text((rx, 210), '2016-07 - Current   Retail Sales Associate', fill=(15, 23, 42), font=f_bold)
-            d.text((rx, 228), 'ABC Store, New Delhi', fill=(100, 116, 139), font=f_gray)
-            w1 = ['• Effectively upsold products by introducing accessories, adding', '  ₹8,000 to average monthly sales volume.', '• Maintained 95%+ positive customer feedback and store loyalty.']
-            d.text((rx + 5, 248), '\n'.join(w1), fill=(51, 65, 85), font=f_body, spacing=5)
-            d.text((rx, 335), '2015-01 - 2016-06   Barista', fill=(15, 23, 42), font=f_bold)
-            d.text((rx, 353), 'Starbucks - New Delhi', fill=(100, 116, 139), font=f_gray)
-            w2 = ['• Created over 60 drinks per hour with top satisfaction scores.', '• Handled peak transactions with zero error.']
-            d.text((rx + 5, 372), '\n'.join(w2), fill=(51, 65, 85), font=f_body, spacing=5)
-
-        elif template_id in ('classic_serif', 'classic_ats'):
-            d.text((W // 2, 36), 'SAANVI PATEL', fill=(17, 24, 39), font=f_serif_title, anchor='mm')
-            d.text((W // 2, 54), 'PROFESSION', fill=(75, 85, 99), font=f_serif_sub, anchor='mm')
-            d.line([30, 68, W - 30, 68], fill=(156, 163, 175), width=1)
-            d.text((W // 2, 79), 'New Delhi, India 110014 | +91 97170 54977 | saanvipatel@sample.in', fill=(107, 114, 128), font=f_gray, anchor='mm')
-            d.line([30, 90, W - 30, 90], fill=(209, 213, 219), width=1)
-
-            # Education
-            d.text((W // 2, 108), 'EDUCATION', fill=(17, 24, 39), font=f_bold, anchor='mm')
-            d.line([30, 117, W - 30, 117], fill=(229, 231, 235), width=1)
-            d.text((32, 126), 'Diploma: Financial Accounting, June 2016', fill=(17, 24, 39), font=f_bold)
-            d.text((32, 140), 'Oxford Business Institute & Oxford School of English — New Delhi, India', fill=(75, 85, 99), font=f_body)
-
-            # Professional Summary
-            d.text((W // 2, 168), 'PROFESSIONAL SUMMARY', fill=(17, 24, 39), font=f_bold, anchor='mm')
-            d.line([30, 177, W - 30, 177], fill=(229, 231, 235), width=1)
-            sum_lines = [
-                'Motivated Sales Associate with 5 years of experience boosting sales and customer loyalty through',
-                'individualized service. Resourceful expert at training customer needs, directing to desirable merchandise',
-                'and upselling to meet sales quotas. Committed to strengthening customer experience with positivity and',
-                'professionalism when answering inquiries and processing sales.'
-            ]
-            d.text((32, 185), '\n'.join(sum_lines), fill=(55, 65, 81), font=f_body, spacing=3)
-
-            # Skills (2 columns)
-            d.text((W // 2, 255), 'SKILLS', fill=(17, 24, 39), font=f_bold, anchor='mm')
-            d.line([30, 264, W - 30, 264], fill=(229, 231, 235), width=1)
-            sk_col1 = ['• Stock opening and closing', '• Accurate Money Handling', '• Loss prevention']
-            sk_col2 = ['• Sales expertise', '• Store Merchandising', '• Product promotions']
-            d.text((45, 272), '\n'.join(sk_col1), fill=(55, 65, 81), font=f_body, spacing=4)
-            d.text((260, 272), '\n'.join(sk_col2), fill=(55, 65, 81), font=f_body, spacing=4)
-
-            # Work History
-            d.text((W // 2, 340), 'WORK HISTORY', fill=(17, 24, 39), font=f_bold, anchor='mm')
-            d.line([30, 349, W - 30, 349], fill=(229, 231, 235), width=1)
-            d.text((32, 358), 'Retail Sales Associate (07/2016 - Current)', fill=(17, 24, 39), font=f_bold)
-            d.text((32, 372), 'ABC Store — New Delhi', fill=(75, 85, 99), font=f_body)
-            wh1 = [
-                '• Effectively upsold products by introducing accessories and other add-ons, adding ₹8000 to average',
-                '  monthly sales.',
-                '• Operated point-of-sale systems with 100% accuracy and handled customer requests with speed.'
-            ]
-            d.text((35, 388), '\n'.join(wh1), fill=(55, 65, 81), font=f_body, spacing=3)
-
-            d.text((32, 432), 'Barista (01/2015 - 06/2016)', fill=(17, 24, 39), font=f_bold)
-            d.text((32, 446), 'Starbucks — New Delhi', fill=(75, 85, 99), font=f_body)
-            wh2 = [
-                '• Created over 60 drinks per hour with consistently positive customer satisfaction scores.',
-                '• Upheld baked goods and menu alerts with beverages, increasing store sales by ₹5000 per month.'
-            ]
-            d.text((35, 462), '\n'.join(wh2), fill=(55, 65, 81), font=f_body, spacing=3)
-
-        elif template_id == 'top_banner':
-            b_h = 135
-            d.rectangle([0, 0, W, b_h], fill=accent_rgb)
-            draw_avatar(d, 375, 18, 80, 98, is_circle=False)
-            d.text((25, 20), 'Saanvi Patel', fill=(255, 255, 255), font=get_f('arialbd.ttf', 22))
-            d.text((25, 48), 'Profession', fill=(240, 255, 230), font=get_f('arial.ttf', 12))
-            d.text((25, 72), '📍 New Delhi, India 110014\n📞 +91 97170 54977\n✉️ saanvipatel@sample.in', fill=(255, 255, 255), font=f_gray, spacing=4)
-            d.text((25, 155), '●  Education', fill=accent_rgb, font=f_head)
-            d.text((25, 178), 'Diploma: Financial Accounting', fill=(15, 23, 42), font=f_bold)
-            d.text((25, 195), 'Oxford Business Institute, New Delhi (June 2016)', fill=(100, 116, 139), font=f_gray)
-            d.text((25, 230), '●  Professional Summary', fill=accent_rgb, font=f_head)
-            d.text((25, 252), 'Motivated Sales Associate with 5 years of experience boosting sales\nand customer loyalty through individualized service.', fill=(51, 65, 85), font=f_body, spacing=4)
-            d.text((25, 315), '●  Work History', fill=accent_rgb, font=f_head)
-            d.text((25, 340), 'Retail Sales Associate (07/2016 - Current)', fill=(15, 23, 42), font=f_bold)
-            d.text((25, 357), 'ABC Store, New Delhi', fill=(100, 116, 139), font=f_gray)
-            d.text((30, 375), '• Boosted monthly sales volume by ₹8,000 via accessories.\n• Maintained 95%+ positive customer loyalty.', fill=(51, 65, 85), font=f_body, spacing=5)
-
-        elif template_id in ('executive_header', 'executive_suite'):
-            b_h = 135
-            d.rectangle([0, 0, W, b_h], fill=(38, 43, 48))
-            draw_avatar(d, 375, 18, 80, 98, is_circle=False)
-            d.line([0, b_h, W, b_h], fill=accent_rgb, width=3)
-            d.text((25, 20), 'Saanvi Patel', fill=(255, 255, 255), font=get_f('arialbd.ttf', 22))
-            d.text((25, 48), 'Profession', fill=(203, 213, 225), font=get_f('arial.ttf', 12))
-            d.text((25, 72), 'Address: New Delhi, India 110014\nPhone: +91 97170 54977\nEmail: saanvipatel@sample.in', fill=(226, 232, 240), font=f_gray, spacing=4)
-            d.text((25, 155), '◆  Education', fill=(15, 23, 42), font=f_head)
-            d.text((25, 178), 'Diploma: Financial Accounting, June 2016', fill=(15, 23, 42), font=f_bold)
-            d.text((25, 195), 'Oxford Business Institute, New Delhi', fill=(100, 116, 139), font=f_gray)
-            d.text((25, 230), '◆  Professional Summary', fill=(15, 23, 42), font=f_head)
-            d.text((25, 252), 'Motivated Sales Associate with 5 years of experience boosting sales\nand customer loyalty through individualized service.', fill=(51, 65, 85), font=f_body, spacing=4)
-            d.text((25, 315), '◆  Work History', fill=(15, 23, 42), font=f_head)
-            d.text((25, 340), 'Retail Sales Associate (07/2016 - Current)', fill=(15, 23, 42), font=f_bold)
-            d.text((25, 357), 'ABC Store, New Delhi', fill=(100, 116, 139), font=f_gray)
-            d.text((30, 375), '• Controlled merchandising and boosted store revenue by ₹8,000/mo.\n• Promoted high customer satisfaction and store loyalty.', fill=(51, 65, 85), font=f_body, spacing=5)
-
-        else:
-            d.rectangle([0, 0, W, 70], fill=accent_rgb)
-            d.text((25, 20), 'Saanvi Patel', fill=(255, 255, 255), font=get_f('arialbd.ttf', 18))
-            d.text((25, 45), 'Profession • New Delhi, India • +91 97170 54977', fill=(240, 245, 255), font=f_gray)
-            d.text((25, 90), 'Summary', fill=accent_rgb, font=f_head)
-            d.line([25, 108, W - 25, 108], fill=(226, 232, 240), width=1)
-            d.text((25, 115), 'Motivated professional with proven experience delivering measurable results.', fill=(71, 85, 105), font=f_body)
-            d.text((25, 150), 'Experience', fill=accent_rgb, font=f_head)
-            d.line([25, 168, W - 25, 168], fill=(226, 232, 240), width=1)
-            d.text((25, 175), 'Retail Sales Associate (2016 - Present)', fill=(15, 23, 42), font=f_bold)
-            d.text((25, 192), '• Led customer initiatives and boosted average sales.', fill=(71, 85, 105), font=f_body)
-
-        buf = io.BytesIO()
-        img.save(buf, format='PNG')
-        return buf.getvalue()
-
-    except Exception:
-        fallback_img = Image.new('RGB', (480, 660), (255, 255, 255))
-        d_fb = ImageDraw.Draw(fallback_img)
-        d_fb.rectangle([0, 0, 480, 80], fill=(2, 132, 199))
-        d_fb.text((240, 40), 'Resume Template', fill=(255, 255, 255), anchor='mm')
-        buf = io.BytesIO()
-        fallback_img.save(buf, format='PNG')
-        return buf.getvalue()
-
-
 def show_template_preview(template_id: str, accent_hex: str = "#0284C7") -> None:
     """Render a generated preview inline, without Streamlit media-file storage."""
     preview_bytes = get_template_preview(template_id, accent_hex)
+    if not preview_bytes:
+        st.info("Preview unavailable (missing `resume_templates.py`).")
+        return
     preview_b64 = base64.b64encode(preview_bytes).decode("ascii")
     st.markdown(
         f'<img src="data:image/png;base64,{preview_b64}" '
@@ -786,18 +390,47 @@ st.markdown(
           font-weight: 700 !important;
       }
 
-      /* Native Streamlit color-picker swatches are used for the palette. */
-      div[data-testid="stColorPicker"] {
+      /* Swatch Circular Buttons */
+      div[data-testid="column"]:has(button[key^="sw_"]) {
           padding: 0 !important;
-          margin: 0 auto !important;
+          min-width: 32px !important;
+          max-width: 38px !important;
       }
-      div[data-testid="stColorPicker"] button {
-          min-width: 34px !important;
-          min-height: 34px !important;
-          width: 34px !important;
-          height: 34px !important;
-          border-radius: 8px !important;
+      div[data-testid="column"]:has(button[key^="sw_"]) button {
+          width: 30px !important;
+          height: 30px !important;
+          min-height: 30px !important;
+          max-height: 30px !important;
+          border-radius: 50% !important;
           padding: 0 !important;
+          margin: 3px auto !important;
+          border: none !important;
+          box-shadow: 0 1px 3px rgba(0,0,0,0.15) !important;
+          cursor: pointer !important;
+          display: block !important;
+          transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+      }
+      div[data-testid="column"]:has(button[key^="sw_"]) button p {
+          display: none !important;
+      }
+      div[data-testid="column"]:has(button[key^="sw_"]) button:hover {
+          transform: scale(1.15) !important;
+      }
+      button[key="sw_rainbow"] {
+          background: conic-gradient(#ff0000, #ff8000, #ffff00, #00ff00, #00ffff, #0000ff, #8000ff, #ff0080, #ff0000) !important;
+      }
+      button[key="sw_charcoal"] { background: #64748B !important; }
+      button[key="sw_navy"] { background: #1E3A8A !important; }
+      button[key="sw_purple"] { background: #7C3AED !important; }
+      button[key="sw_blue"] { background: #0284C7 !important; }
+      button[key="sw_teal"] { background: #0D9488 !important; }
+      button[key="sw_green"] { background: #15803D !important; }
+      button[key="sw_rust"] { background: #991B1B !important; }
+      button[key="sw_coral"] { background: #FB923C !important; }
+      button[key="sw_yellow"] { background: #F59E0B !important; }
+      button[key="sw_monochrome"] {
+          background: linear-gradient(135deg, #ffffff 44%, #94a3b8 48%, #94a3b8 52%, #ffffff 56%) !important;
+          border: 1.5px solid #94a3b8 !important;
       }
 
       /* Studio Close Button (✕) */
@@ -1424,13 +1057,37 @@ elif active_tab == "Build Resume":
     if "studio_nav_tab" not in st.session_state:
         st.session_state["studio_nav_tab"] = "Templates"
     if "builder_tpl_id" not in st.session_state:
-        st.session_state["builder_tpl_id"] = "sidebar_modern"
+        st.session_state["builder_tpl_id"] = "word_ats_pro"
     if "builder_color_hex" not in st.session_state:
-        st.session_state["builder_color_hex"] = "#0284C7"
+        st.session_state["builder_color_hex"] = "#1E3A8A"
     # Initialize empty fields if not in session_state
-    for k in ["name", "email", "phone", "location", "linkedin", "github", "summary", "skills", "experience", "projects", "education", "certifications", "achievements"]:
+    for k in ["name", "headline", "email", "phone", "location", "linkedin", "github", "summary", "skills", "experience", "projects", "education", "certifications", "languages", "achievements"]:
         if f"bld_{k}" not in st.session_state:
             st.session_state[f"bld_{k}"] = ""
+
+    def _load_sample_into_form(tpl_id: str) -> None:
+        sample_fields = profile_to_form_text(get_dummy_profile(tpl_id))
+        for k, v in sample_fields.items():
+            st.session_state[f"bld_{k}"] = v
+
+    def _render_template_grid(tpl_items, current_id, accent_hex):
+        for row_idx in range(0, len(tpl_items), 2):
+            col_left, col_right = st.columns(2, gap="medium")
+            for col_box, item in zip((col_left, col_right), tpl_items[row_idx:row_idx + 2]):
+                tpl_id, tpl_name, tpl_badge = item
+                is_sel = (current_id == tpl_id)
+                with col_box:
+                    show_template_preview(tpl_id, accent_hex)
+                    tc1, tc2 = st.columns([2.5, 1.5])
+                    with tc1:
+                        st.markdown(f"**{tpl_name}**  \n<span style='font-size:0.75rem; color:#64748b;'>{tpl_badge}</span>", unsafe_allow_html=True)
+                    with tc2:
+                        btn_txt = "✓ Selected" if is_sel else "Select"
+                        if st.button(btn_txt, key=f"sel_tpl_{tpl_id}", type="primary" if is_sel else "secondary", use_container_width=True):
+                            st.session_state["builder_tpl_id"] = tpl_id
+                            st.session_state["builder_color_hex"] = get_template(tpl_id).get("accent_hex", accent_hex)
+                            st.rerun()
+            st.markdown("<div style='height:14px;'></div>", unsafe_allow_html=True)
 
     active_studio_nav = st.session_state["studio_nav_tab"]
     current_tpl_id = st.session_state["builder_tpl_id"]
@@ -1476,34 +1133,81 @@ elif active_tab == "Build Resume":
                     st.session_state["studio_nav_tab"] = "Add section"
                     st.rerun()
 
-            # Color Palette Swatches: use native color-picker controls so each
-            # swatch is rendered as a genuinely filled color chip, not a glyph.
-            def _apply_palette_color(widget_key):
-                st.session_state["builder_color_hex"] = st.session_state[widget_key]
+            # Color Palette Swatches: fill each native Streamlit button with its
+            # matching palette color. The nth-child selectors are used because
+            # Streamlit does not expose widget keys as HTML attributes.
+            active_sw_index = next(
+                (i for i, sw in enumerate(COLOR_PALETTE, start=1)
+                 if sw["hex"].lower() == current_color_hex.lower()),
+                1,
+            )
+            palette_column_count = len(COLOR_PALETTE) + 1  # includes the trailing spacer
+            swatch_css = ["<style>"]
+            row_selector = (
+                'div[data-testid="stHorizontalBlock"]'
+                f':has(> div[data-testid="column"]:nth-child({palette_column_count}))'
+            )
+            for index, swatch in enumerate(COLOR_PALETTE, start=1):
+                color = swatch["hex"]
+                button_selector = (
+                    f'{row_selector} > div[data-testid="column"]:nth-child({index}) '
+                    'div[data-testid="stButton"] button'
+                )
+                swatch_css.append(f"""
+                {button_selector} {{
+                    background: {color} !important;
+                    background-color: {color} !important;
+                    border: 2px solid {color} !important;
+                    border-radius: 9px !important;
+                    min-height: 38px !important;
+                    height: 38px !important;
+                    width: 100% !important;
+                    padding: 0 !important;
+                    color: transparent !important;
+                    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.16) !important;
+                    transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+                }}
+                {button_selector}:hover {{
+                    filter: brightness(1.08) !important;
+                    transform: translateY(-1px) !important;
+                }}
+                """)
+                if index == active_sw_index:
+                    swatch_css.append(f"""
+                    {button_selector} {{
+                        outline: 3px solid #ffffff !important;
+                        box-shadow: 0 0 0 5px #2563eb, 0 3px 8px rgba(15, 23, 42, 0.22) !important;
+                        transform: scale(1.08) !important;
+                    }}
+                    """)
+            swatch_css.append("</style>")
+            st.markdown("\n".join(swatch_css), unsafe_allow_html=True)
 
-            swatch_cols = st.columns(len(COLOR_PALETTE) + 1, gap="small")
+            # Color Palette Swatches (Horizontal Strip)
+            swatch_cols = st.columns([1] * len(COLOR_PALETTE) + [3])
             for i, sw_item in enumerate(COLOR_PALETTE):
                 with swatch_cols[i]:
-                    picker_key = f"palette_picker_{sw_item['id']}"
-                    st.color_picker(
-                        label=sw_item["title"],
-                        value=sw_item["hex"],
-                        key=picker_key,
-                        label_visibility="collapsed",
-                        help=f"{sw_item['title']} — {sw_item['hex']}",
-                        on_change=_apply_palette_color,
-                        args=(picker_key,),
-                    )
+                    if st.button(" ", key=f"sw_{sw_item['id']}", help=sw_item["title"]):
+                        st.session_state["builder_color_hex"] = sw_item["hex"]
+                        st.rerun()
 
-            # All Templates Section Heading
-            st.markdown('<div class="studio-subheading">All templates</div>', unsafe_allow_html=True)
+            # All Templates Section Heading + Sample Fill Action
+            sub_col1, sub_col2 = st.columns([3.5, 2.5])
+            with sub_col1:
+                st.markdown('<div class="studio-subheading">Featured & Modern 2026 Templates</div>', unsafe_allow_html=True)
+            with sub_col2:
+                if st.button("📋 Load Sample Content for Selected Template", key="load_sample_tpl_btn", use_container_width=True):
+                    _load_sample_into_form(current_tpl_id)
+                    st.session_state["studio_nav_tab"] = "Add section"
+                    st.rerun()
 
-            # 4 Featured Templates matching user screenshot in 2x2 Grid
             featured_tpl_list = [
+                ("word_ats_pro", "Modern Word ATS Pro", "Word / Campus & Tech"),
+                ("faang_minimal", "FAANG / Overleaf Minimal ATS", "Top Tech Standard"),
+                ("hybrid_slate", "Modern Hybrid Soft-Sidebar", "2026 ATS-Safe Split"),
+                ("skills_first_modern", "Skills-First Career Pivot", "Remote & Portfolio"),
                 ("sidebar_modern", "Modern Two-Column Sidebar", "Studio Favorite"),
                 ("classic_serif", "Classic Centered Serif", "100% ATS Scannable"),
-                ("top_banner", "Modern Top Accent Banner", "Visual Impact"),
-                ("executive_header", "Executive Dark Banner", "Executive Suite"),
             ]
 
             # Active template selection highlight on preview image
@@ -1516,81 +1220,23 @@ elif active_tab == "Build Resume":
             </style>
             """, unsafe_allow_html=True)
 
-            # Render 2x2 grid
-            for row_idx in range(0, len(featured_tpl_list), 2):
-                col_left, col_right = st.columns(2, gap="medium")
+            _render_template_grid(featured_tpl_list, current_tpl_id, current_color_hex)
 
-                # Left Card
-                tpl_id_1, tpl_name_1, tpl_badge_1 = featured_tpl_list[row_idx]
-                is_sel_1 = (current_tpl_id == tpl_id_1)
-                with col_left:
-                    show_template_preview(tpl_id_1, current_color_hex)
-                    tc1, tc2 = st.columns([2.5, 1.5])
-                    with tc1:
-                        st.markdown(f"**{tpl_name_1}**  \n<span style='font-size:0.75rem; color:#64748b;'>{tpl_badge_1}</span>", unsafe_allow_html=True)
-                    with tc2:
-                        btn_txt_1 = "✓ Selected" if is_sel_1 else "Select"
-                        if st.button(btn_txt_1, key=f"sel_tpl_{tpl_id_1}", type="primary" if is_sel_1 else "secondary", use_container_width=True):
-                            st.session_state["builder_tpl_id"] = tpl_id_1
-                            st.rerun()
-
-                # Right Card
-                if row_idx + 1 < len(featured_tpl_list):
-                    tpl_id_2, tpl_name_2, tpl_badge_2 = featured_tpl_list[row_idx + 1]
-                    is_sel_2 = (current_tpl_id == tpl_id_2)
-                    with col_right:
-                        show_template_preview(tpl_id_2, current_color_hex)
-                        tc1, tc2 = st.columns([2.5, 1.5])
-                        with tc1:
-                            st.markdown(f"**{tpl_name_2}**  \n<span style='font-size:0.75rem; color:#64748b;'>{tpl_badge_2}</span>", unsafe_allow_html=True)
-                        with tc2:
-                            btn_txt_2 = "✓ Selected" if is_sel_2 else "Select"
-                            if st.button(btn_txt_2, key=f"sel_tpl_{tpl_id_2}", type="primary" if is_sel_2 else "secondary", use_container_width=True):
-                                st.session_state["builder_tpl_id"] = tpl_id_2
-                                st.rerun()
-
-                st.markdown("<div style='height:14px;'></div>", unsafe_allow_html=True)
-
-            # More Templates Expander
+            # More Specialized Templates Expander
             more_tpl_list = [
+                ("top_banner", "Modern Top Accent Banner", "Visual Impact"),
+                ("executive_header", "Executive Dark Banner", "Executive Suite"),
                 ("modern_tech", "Modern Tech & Cloud", "Devs & Cloud"),
-                ("creative_designer", "Creative Studio & UI/UX", "Designers & Portfolio"),
-                ("ivy_academic", "Ivy Academic & Research", "PhD, Papers & Grants"),
-                ("emerald_finance", "Emerald Professional (Finance)", "Banking & Advisory"),
-                ("compact_fresher", "Compact 1-Page (Fresher)", "Guaranteed 1-Page"),
                 ("data_science_ai", "Data Science & AI Specialist", "ML, LLMs & Analytics"),
+                ("compact_fresher", "Compact 1-Page (Fresher)", "Guaranteed 1-Page"),
                 ("startup_growth", "Startup Product & Growth", "0-to-1 & Scale"),
+                ("creative_designer", "Creative Studio & UI/UX", "Designers & Portfolio"),
+                ("emerald_finance", "Emerald Professional (Finance)", "Banking & Advisory"),
+                ("ivy_academic", "Ivy Academic & Research", "PhD, Papers & Grants"),
                 ("euro_international", "Europass Modern International", "Global Standards"),
             ]
-            with st.expander("➕ Explore More Specialized Templates (Tech, Design, Ivy, Finance, Fresher, AI)", expanded=False):
-                for row_idx in range(0, len(more_tpl_list), 2):
-                    col_left, col_right = st.columns(2, gap="medium")
-                    tpl_id_1, tpl_name_1, tpl_badge_1 = more_tpl_list[row_idx]
-                    is_sel_1 = (current_tpl_id == tpl_id_1)
-                    with col_left:
-                        show_template_preview(tpl_id_1, current_color_hex)
-                        tc1, tc2 = st.columns([2.5, 1.5])
-                        with tc1:
-                            st.markdown(f"**{tpl_name_1}**  \n<span style='font-size:0.75rem; color:#64748b;'>{tpl_badge_1}</span>", unsafe_allow_html=True)
-                        with tc2:
-                            btn_txt_1 = "✓ Selected" if is_sel_1 else "Select"
-                            if st.button(btn_txt_1, key=f"sel_tpl_{tpl_id_1}", type="primary" if is_sel_1 else "secondary", use_container_width=True):
-                                st.session_state["builder_tpl_id"] = tpl_id_1
-                                st.rerun()
-                    if row_idx + 1 < len(more_tpl_list):
-                        tpl_id_2, tpl_name_2, tpl_badge_2 = more_tpl_list[row_idx + 1]
-                        is_sel_2 = (current_tpl_id == tpl_id_2)
-                        with col_right:
-                            show_template_preview(tpl_id_2, current_color_hex)
-                            tc1, tc2 = st.columns([2.5, 1.5])
-                            with tc1:
-                                st.markdown(f"**{tpl_name_2}**  \n<span style='font-size:0.75rem; color:#64748b;'>{tpl_badge_2}</span>", unsafe_allow_html=True)
-                            with tc2:
-                                btn_txt_2 = "✓ Selected" if is_sel_2 else "Select"
-                                if st.button(btn_txt_2, key=f"sel_tpl_{tpl_id_2}", type="primary" if is_sel_2 else "secondary", use_container_width=True):
-                                    st.session_state["builder_tpl_id"] = tpl_id_2
-                                    st.rerun()
-                    st.markdown("<div style='height:14px;'></div>", unsafe_allow_html=True)
+            with st.expander(f"➕ Explore All {len(more_tpl_list)} More Specialized & Industry Templates", expanded=False):
+                _render_template_grid(more_tpl_list, current_tpl_id, current_color_hex)
 
         # =================================================================== TAB 2: DESIGN & FORMATTING
         elif active_studio_nav == "Design & formatting":
@@ -1601,33 +1247,40 @@ elif active_tab == "Build Resume":
             with f_c1:
                 st.selectbox(
                     "🔤 Primary Font Family",
-                    options=["Inter (Modern Sans)", "Times New Roman (Collegiate Serif)", "Georgia (Executive Serif)", "Calibri (Corporate Clean)", "Arial (Minimal Sans)", "Consolas (Code / Monospace)"],
+                    options=["Template Default", "Calibri (Corporate Clean)", "Inter (Modern Sans)", "Times New Roman (Collegiate Serif)", "Georgia (Executive Serif)", "Arial (Minimal Sans)", "Consolas (Code / Monospace)"],
                     key="studio_font_family"
                 )
                 st.select_slider("📏 Font Size Scale", options=["Compact (9.5 pt)", "Standard (10.5 pt)", "Large (11.5 pt)"], value="Standard (10.5 pt)", key="studio_font_scale")
 
             with f_c2:
-                st.selectbox("📐 Section Divider Line Style", options=["Solid Line", "Double Line", "Thick Accent Bar", "Pill Background", "Minimal (No Line)"], key="studio_rule_style")
+                st.selectbox("📐 Section Divider Line Style", options=["Template Default", "Solid Line", "Double Line", "Thick Accent Bar", "Pill Background", "Minimal (No Line)"], key="studio_rule_style")
                 st.select_slider("📄 Document Margin Spacing", options=["Tight (12 mm)", "Standard (16 mm)", "Spacious (20 mm)"], value="Standard (16 mm)", key="studio_margin_scale")
 
             st.success("Design preferences applied to your resume template!")
 
         # =================================================================== TAB 3: ADD SECTION / EDIT DETAILS
         elif active_studio_nav == "Add section":
-            st.markdown('<div class="studio-header-title">Add & Edit Resume Sections</div>', unsafe_allow_html=True)
+            hdr_ed1, hdr_ed2 = st.columns([3.8, 2.2])
+            with hdr_ed1:
+                st.markdown('<div class="studio-header-title">Add & Edit Resume Sections</div>', unsafe_allow_html=True)
+            with hdr_ed2:
+                if st.button("📋 Load Sample Content", key="add_sec_load_sample", use_container_width=True):
+                    _load_sample_into_form(current_tpl_id)
+                    st.rerun()
             st.caption("Fill or edit your personal details, career history, education, skills, and certifications.")
 
             with st.form("studio_content_form"):
                 st.markdown("##### 👤 Personal & Contact Details")
                 a, b, c = st.columns(3)
                 f_name = a.text_input("Full Name", value=st.session_state.get("bld_name", ""))
-                f_email = b.text_input("Email", value=st.session_state.get("bld_email", ""))
-                f_phone = c.text_input("Phone", value=st.session_state.get("bld_phone", ""))
+                f_headline = b.text_input("Target Role / Headline (optional)", value=st.session_state.get("bld_headline", ""), placeholder="e.g. MCA Candidate | Python & AI/ML Developer")
+                f_email = c.text_input("Email", value=st.session_state.get("bld_email", ""))
 
-                d, e, f = st.columns(3)
-                f_location = d.text_input("City, State / Country", value=st.session_state.get("bld_location", ""))
-                f_linkedin = e.text_input("LinkedIn Profile URL", value=st.session_state.get("bld_linkedin", ""))
-                f_github = f.text_input("GitHub / Portfolio URL", value=st.session_state.get("bld_github", ""))
+                d, e, f, g_loc = st.columns(4)
+                f_phone = d.text_input("Phone", value=st.session_state.get("bld_phone", ""))
+                f_location = e.text_input("City, State / Country", value=st.session_state.get("bld_location", ""))
+                f_linkedin = f.text_input("LinkedIn Profile URL", value=st.session_state.get("bld_linkedin", ""))
+                f_github = g_loc.text_input("GitHub / Portfolio URL", value=st.session_state.get("bld_github", ""))
 
                 st.markdown("##### 📝 Professional Summary")
                 f_summary = st.text_area("Summary (2-4 lines)", value=st.session_state.get("bld_summary", ""), height=90)
@@ -1645,17 +1298,18 @@ elif active_tab == "Build Resume":
                 st.markdown("##### 🎓 Education")
                 f_education = st.text_area("Education", value=st.session_state.get("bld_education", ""), height=85)
 
-                g1, g2 = st.columns(2)
+                g1, g2, g3 = st.columns(3)
                 f_certs = g1.text_area("Certifications (one per line)", value=st.session_state.get("bld_certifications", ""), height=75)
-                f_achievements = g2.text_area("Achievements / Honors (one per line)", value=st.session_state.get("bld_achievements", ""), height=75)
+                f_languages = g2.text_area("Languages (optional, comma-separated)", value=st.session_state.get("bld_languages", ""), placeholder="e.g. English (Intermediate – B1), Hindi (Advanced – C1)", height=75)
+                f_achievements = g3.text_area("Achievements / Honors (one per line)", value=st.session_state.get("bld_achievements", ""), height=75)
 
                 saved_submit = st.form_submit_button("✨ Save & Update Resume", type="primary", use_container_width=True)
 
             if saved_submit:
-                for k, v in [("name", f_name), ("email", f_email), ("phone", f_phone), ("location", f_location),
+                for k, v in [("name", f_name), ("headline", f_headline), ("email", f_email), ("phone", f_phone), ("location", f_location),
                              ("linkedin", f_linkedin), ("github", f_github), ("summary", f_summary),
                              ("skills", f_skills), ("experience", f_experience), ("projects", f_projects),
-                             ("education", f_education), ("certifications", f_certs), ("achievements", f_achievements)]:
+                             ("education", f_education), ("certifications", f_certs), ("languages", f_languages), ("achievements", f_achievements)]:
                     st.session_state[f"bld_{k}"] = v
                 st.success("Resume details saved and updated successfully!")
                 st.rerun()
@@ -1702,6 +1356,7 @@ elif active_tab == "Build Resume":
         # Build profile from current session state fields
         current_profile = profile_from_fields({
             "name": st.session_state.get("bld_name", ""),
+            "headline": st.session_state.get("bld_headline", ""),
             "email": st.session_state.get("bld_email", ""),
             "phone": st.session_state.get("bld_phone", ""),
             "location": st.session_state.get("bld_location", ""),
@@ -1713,12 +1368,20 @@ elif active_tab == "Build Resume":
             "projects": st.session_state.get("bld_projects", ""),
             "education": st.session_state.get("bld_education", ""),
             "certifications": st.session_state.get("bld_certifications", ""),
+            "languages": st.session_state.get("bld_languages", ""),
             "achievements": st.session_state.get("bld_achievements", ""),
         })
 
+        design_opts = {
+            "font_family": "" if st.session_state.get("studio_font_family", "Template Default") == "Template Default" else st.session_state.get("studio_font_family", ""),
+            "font_scale": st.session_state.get("studio_font_scale", "Standard (10.5 pt)"),
+            "rule_style": "" if st.session_state.get("studio_rule_style", "Template Default") == "Template Default" else st.session_state.get("studio_rule_style", ""),
+            "margin_scale": st.session_state.get("studio_margin_scale", "Standard (16 mm)"),
+        }
+
         # Generate fresh PDF and DOCX matching template and selected color
-        live_pdf_bytes = build_resume_pdf(current_profile, template_id=current_tpl_id, custom_color=current_color_hex)
-        live_docx_bytes = build_resume_docx(current_profile, template_id=current_tpl_id, custom_color=current_color_hex)
+        live_pdf_bytes = build_resume_pdf(current_profile, template_id=current_tpl_id, custom_color=current_color_hex, design_opts=design_opts)
+        live_docx_bytes = build_resume_docx(current_profile, template_id=current_tpl_id, custom_color=current_color_hex, design_opts=design_opts)
         base_filename = safe_name(current_profile.get("name", "resume")) if (current_profile.get("name") and not is_ph(current_profile["name"])) else "resume"
 
         with act_col2:
@@ -1767,7 +1430,7 @@ elif active_tab == "Tailor to Job":
 
     t_tpl_keys = list(RESUME_TEMPLATES.keys())
     t_selected_tpl = st.selectbox(
-        "🎨 Select Output Template Format (10 Styles Available):",
+        f"🎨 Select Output Template Format ({len(t_tpl_keys)} Styles Available):",
         options=t_tpl_keys,
         format_func=lambda k: f"{RESUME_TEMPLATES[k]['icon']} {RESUME_TEMPLATES[k]['name']} — [{RESUME_TEMPLATES[k]['badge']}]",
         key="tailor_tpl_select"
