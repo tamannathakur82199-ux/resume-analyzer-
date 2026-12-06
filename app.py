@@ -17,8 +17,7 @@ from resume_builder import (build_resume_docx, build_resume_pdf, build_tailored_
 from resume_parser import extract_text, parse_resume
 try:
     from resume_templates import (COLOR_PALETTE, RESUME_TEMPLATES,
-                                  get_dummy_profile, get_template,
-                                  get_template_preview, profile_to_form_text)
+                                  get_template, get_template_preview)
     HAS_TEMPLATES = True
 except ImportError:
     HAS_TEMPLATES = False
@@ -31,12 +30,6 @@ except ImportError:
 
     def get_template(tid: str) -> dict:
         return RESUME_TEMPLATES.get(tid, RESUME_TEMPLATES["sidebar_modern"])
-
-    def get_dummy_profile(tid: str) -> dict:
-        return {}
-
-    def profile_to_form_text(profile: dict) -> dict:
-        return {}
 
     def get_template_preview(template_id: str, accent_hex: str = "#0284C7") -> bytes:
         return b""
@@ -1079,24 +1072,19 @@ elif active_tab == "Build Resume":
     st.caption("Visual Resume Studio: Select visual templates, customize color palettes, edit content, and generate ATS-compliant PDF & Word resumes.")
 
     if not HAS_TEMPLATES or "word_ats_pro" not in RESUME_TEMPLATES:
-        st.warning("⚠️ **Outdated or Missing `resume_templates.py` on GitHub:** Please upload the latest `resume_templates.py` and `resume_builder.py` alongside `app.py` to enable all 16 templates and live previews.")
+        st.warning("⚠️ **Outdated or Missing `resume_templates.py` on GitHub:** Please upload the latest `resume_templates.py` and `resume_builder.py` alongside `app.py` to enable all templates and live previews.")
 
     # State initialization
     if "studio_nav_tab" not in st.session_state:
         st.session_state["studio_nav_tab"] = "Templates"
-    if "builder_tpl_id" not in st.session_state:
-        st.session_state["builder_tpl_id"] = "word_ats_pro"
+    if "builder_tpl_id" not in st.session_state or st.session_state["builder_tpl_id"] not in RESUME_TEMPLATES:
+        st.session_state["builder_tpl_id"] = "sidebar_modern"
     if "builder_color_hex" not in st.session_state:
-        st.session_state["builder_color_hex"] = "#1E3A8A"
+        st.session_state["builder_color_hex"] = "#0284C7"
     # Initialize empty fields if not in session_state
     for k in ["name", "headline", "email", "phone", "location", "linkedin", "github", "summary", "skills", "experience", "projects", "education", "certifications", "languages", "achievements"]:
         if f"bld_{k}" not in st.session_state:
             st.session_state[f"bld_{k}"] = ""
-
-    def _load_sample_into_form(tpl_id: str) -> None:
-        sample_fields = profile_to_form_text(get_dummy_profile(tpl_id))
-        for k, v in sample_fields.items():
-            st.session_state[f"bld_{k}"] = v
 
     def _render_template_grid(tpl_items, current_id, accent_hex):
         for row_idx in range(0, len(tpl_items), 2):
@@ -1161,81 +1149,78 @@ elif active_tab == "Build Resume":
                     st.session_state["studio_nav_tab"] = "Add section"
                     st.rerun()
 
-            # Color Palette Swatches: fill each native Streamlit button with its
-            # matching palette color. The nth-child selectors are used because
-            # Streamlit does not expose widget keys as HTML attributes.
-            active_sw_index = next(
-                (i for i, sw in enumerate(COLOR_PALETTE, start=1)
-                 if sw["hex"].lower() == current_color_hex.lower()),
-                1,
-            )
-            palette_column_count = len(COLOR_PALETTE) + 1  # includes the trailing spacer
+            # Color Palette Swatches (rendered in clean rows of 9 so swatches stay spacious)
+            row_size = 9
+            palette_rows = [COLOR_PALETTE[i:i + row_size] for i in range(0, len(COLOR_PALETTE), row_size)]
             swatch_css = ["<style>"]
-            row_selector = (
-                'div[data-testid="stHorizontalBlock"]'
-                f':has(> div[data-testid="column"]:nth-child({palette_column_count}))'
-            )
-            for index, swatch in enumerate(COLOR_PALETTE, start=1):
-                color = swatch["hex"]
-                button_selector = (
-                    f'{row_selector} > div[data-testid="column"]:nth-child({index}) '
-                    'div[data-testid="stButton"] button'
+            for r_idx, row_swatches in enumerate(palette_rows):
+                trailing_spacers = 1 + r_idx  # distinct column count per row for exact CSS matching
+                col_count = len(row_swatches) + trailing_spacers
+                row_selector = (
+                    'div[data-testid="stHorizontalBlock"]'
+                    f':has(> div[data-testid="column"]:nth-child({col_count}))'
                 )
-                swatch_css.append(f"""
-                {button_selector} {{
-                    background: {color} !important;
-                    background-color: {color} !important;
-                    border: 2px solid {color} !important;
-                    border-radius: 9px !important;
-                    min-height: 38px !important;
-                    height: 38px !important;
-                    width: 100% !important;
-                    padding: 0 !important;
-                    color: transparent !important;
-                    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.16) !important;
-                    transition: transform 0.15s ease, box-shadow 0.15s ease !important;
-                }}
-                {button_selector}:hover {{
-                    filter: brightness(1.08) !important;
-                    transform: translateY(-1px) !important;
-                }}
-                """)
-                if index == active_sw_index:
+                for index, swatch in enumerate(row_swatches, start=1):
+                    color = swatch["hex"]
+                    if swatch.get("is_rainbow"):
+                        bg_css = "conic-gradient(#ff0000, #ff8000, #ffff00, #00ff00, #00ffff, #0000ff, #8000ff, #ff0080, #ff0000)"
+                        border_css = "2px solid #cbd5e1"
+                    elif swatch.get("is_mono"):
+                        bg_css = "linear-gradient(135deg, #18181B 48%, #ffffff 50%, #18181B 52%)"
+                        border_css = "2px solid #18181B"
+                    else:
+                        bg_css = color
+                        border_css = f"2px solid {color}"
+                    button_selector = (
+                        f'{row_selector} > div[data-testid="column"]:nth-child({index}) '
+                        'div[data-testid="stButton"] button'
+                    )
                     swatch_css.append(f"""
                     {button_selector} {{
-                        outline: 3px solid #ffffff !important;
-                        box-shadow: 0 0 0 5px #2563eb, 0 3px 8px rgba(15, 23, 42, 0.22) !important;
-                        transform: scale(1.08) !important;
+                        background: {bg_css} !important;
+                        border: {border_css} !important;
+                        border-radius: 9px !important;
+                        min-height: 36px !important;
+                        height: 36px !important;
+                        width: 100% !important;
+                        padding: 0 !important;
+                        color: transparent !important;
+                        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.16) !important;
+                        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+                    }}
+                    {button_selector}:hover {{
+                        filter: brightness(1.08) !important;
+                        transform: translateY(-1px) !important;
                     }}
                     """)
+                    if color.lower() == current_color_hex.lower() and not swatch.get("is_rainbow"):
+                        swatch_css.append(f"""
+                        {button_selector} {{
+                            outline: 3px solid #ffffff !important;
+                            box-shadow: 0 0 0 5px #2563eb, 0 3px 8px rgba(15, 23, 42, 0.22) !important;
+                            transform: scale(1.08) !important;
+                        }}
+                        """)
             swatch_css.append("</style>")
             st.markdown("\n".join(swatch_css), unsafe_allow_html=True)
 
-            # Color Palette Swatches (Horizontal Strip)
-            swatch_cols = st.columns([1] * len(COLOR_PALETTE) + [3])
-            for i, sw_item in enumerate(COLOR_PALETTE):
-                with swatch_cols[i]:
-                    if st.button(" ", key=f"sw_{sw_item['id']}", help=sw_item["title"]):
-                        st.session_state["builder_color_hex"] = sw_item["hex"]
-                        st.rerun()
+            for r_idx, row_swatches in enumerate(palette_rows):
+                trailing_spacers = 1 + r_idx
+                swatch_cols = st.columns([1] * len(row_swatches) + [1] * trailing_spacers)
+                for i, sw_item in enumerate(row_swatches):
+                    with swatch_cols[i]:
+                        if st.button(" ", key=f"sw_{sw_item['id']}", help=sw_item["title"]):
+                            st.session_state["builder_color_hex"] = sw_item["hex"]
+                            st.rerun()
 
-            # All Templates Section Heading + Sample Fill Action
-            sub_col1, sub_col2 = st.columns([3.5, 2.5])
-            with sub_col1:
-                st.markdown('<div class="studio-subheading">Featured & Modern 2026 Templates</div>', unsafe_allow_html=True)
-            with sub_col2:
-                if st.button("📋 Load Sample Content for Selected Template", key="load_sample_tpl_btn", use_container_width=True):
-                    _load_sample_into_form(current_tpl_id)
-                    st.session_state["studio_nav_tab"] = "Add section"
-                    st.rerun()
+            # All Templates Section Heading
+            st.markdown('<div class="studio-subheading">All templates</div>', unsafe_allow_html=True)
 
-            featured_tpl_list = [
-                ("word_ats_pro", "Modern Word ATS Pro", "Word / Campus & Tech"),
-                ("faang_minimal", "FAANG / Overleaf Minimal ATS", "Top Tech Standard"),
-                ("hybrid_slate", "Modern Hybrid Soft-Sidebar", "2026 ATS-Safe Split"),
-                ("skills_first_modern", "Skills-First Career Pivot", "Remote & Portfolio"),
+            main_tpl_list = [
                 ("sidebar_modern", "Modern Two-Column Sidebar", "Studio Favorite"),
                 ("classic_serif", "Classic Centered Serif", "100% ATS Scannable"),
+                ("top_banner", "Modern Top Accent Banner", "Visual Impact"),
+                ("executive_header", "Executive Dark Banner", "Executive Suite"),
             ]
 
             # Active template selection highlight on preview image
@@ -1248,22 +1233,21 @@ elif active_tab == "Build Resume":
             </style>
             """, unsafe_allow_html=True)
 
-            _render_template_grid(featured_tpl_list, current_tpl_id, current_color_hex)
+            _render_template_grid(main_tpl_list, current_tpl_id, current_color_hex)
 
-            # More Specialized Templates Expander
+            # More Specialized Templates Expander (including Clean Word ATS Format)
             more_tpl_list = [
-                ("top_banner", "Modern Top Accent Banner", "Visual Impact"),
-                ("executive_header", "Executive Dark Banner", "Executive Suite"),
+                ("word_ats_pro", "Clean Word ATS Format", "Word / Campus & Tech"),
                 ("modern_tech", "Modern Tech & Cloud", "Devs & Cloud"),
-                ("data_science_ai", "Data Science & AI Specialist", "ML, LLMs & Analytics"),
-                ("compact_fresher", "Compact 1-Page (Fresher)", "Guaranteed 1-Page"),
-                ("startup_growth", "Startup Product & Growth", "0-to-1 & Scale"),
                 ("creative_designer", "Creative Studio & UI/UX", "Designers & Portfolio"),
-                ("emerald_finance", "Emerald Professional (Finance)", "Banking & Advisory"),
                 ("ivy_academic", "Ivy Academic & Research", "PhD, Papers & Grants"),
+                ("emerald_finance", "Emerald Professional (Finance)", "Banking & Advisory"),
+                ("compact_fresher", "Compact 1-Page (Fresher)", "Guaranteed 1-Page"),
+                ("data_science_ai", "Data Science & AI Specialist", "ML, LLMs & Analytics"),
+                ("startup_growth", "Startup Product & Growth", "0-to-1 & Scale"),
                 ("euro_international", "Europass Modern International", "Global Standards"),
             ]
-            with st.expander(f"➕ Explore All {len(more_tpl_list)} More Specialized & Industry Templates", expanded=False):
+            with st.expander("➕ Explore More Specialized Templates (Word ATS, Tech, Design, Ivy, Finance, Fresher, AI)", expanded=False):
                 _render_template_grid(more_tpl_list, current_tpl_id, current_color_hex)
 
         # =================================================================== TAB 2: DESIGN & FORMATTING
@@ -1288,13 +1272,7 @@ elif active_tab == "Build Resume":
 
         # =================================================================== TAB 3: ADD SECTION / EDIT DETAILS
         elif active_studio_nav == "Add section":
-            hdr_ed1, hdr_ed2 = st.columns([3.8, 2.2])
-            with hdr_ed1:
-                st.markdown('<div class="studio-header-title">Add & Edit Resume Sections</div>', unsafe_allow_html=True)
-            with hdr_ed2:
-                if st.button("📋 Load Sample Content", key="add_sec_load_sample", use_container_width=True):
-                    _load_sample_into_form(current_tpl_id)
-                    st.rerun()
+            st.markdown('<div class="studio-header-title">Add & Edit Resume Sections</div>', unsafe_allow_html=True)
             st.caption("Fill or edit your personal details, career history, education, skills, and certifications.")
 
             with st.form("studio_content_form"):

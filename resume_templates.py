@@ -16,14 +16,21 @@ import re
 COLOR_PALETTE = [
     {"id": "rainbow", "name": "Default Theme", "hex": "#0284C7", "is_rainbow": True, "title": "Rainbow Palette"},
     {"id": "charcoal", "name": "Charcoal Slate", "hex": "#52525B", "rgb": (82, 82, 91), "title": "Charcoal"},
+    {"id": "slate", "name": "Midnight Slate", "hex": "#334155", "rgb": (51, 65, 85), "title": "Midnight Slate"},
     {"id": "navy", "name": "Deep Royal Navy", "hex": "#1E3A8A", "rgb": (30, 58, 138), "title": "Royal Navy"},
+    {"id": "indigo", "name": "Classic Indigo", "hex": "#4338CA", "rgb": (67, 56, 202), "title": "Indigo"},
     {"id": "purple", "name": "Royal Violet", "hex": "#7C3AED", "rgb": (124, 58, 237), "title": "Purple"},
+    {"id": "plum", "name": "Deep Plum", "hex": "#86198F", "rgb": (134, 25, 143), "title": "Deep Plum"},
     {"id": "blue", "name": "Cerulean Blue", "hex": "#0284C7", "rgb": (2, 132, 199), "title": "Cerulean Blue"},
+    {"id": "sky", "name": "Sky Azure", "hex": "#0EA5E9", "rgb": (14, 165, 233), "title": "Sky Azure"},
     {"id": "teal", "name": "Emerald Teal", "hex": "#0D9488", "rgb": (13, 148, 136), "title": "Teal"},
     {"id": "green", "name": "Forest Green", "hex": "#15803D", "rgb": (21, 128, 61), "title": "Forest Green"},
+    {"id": "olive", "name": "Olive Sage", "hex": "#4D7C0F", "rgb": (77, 124, 15), "title": "Olive Sage"},
     {"id": "rust", "name": "Brick Crimson", "hex": "#991B1B", "rgb": (153, 27, 27), "title": "Rust / Red"},
-    {"id": "coral", "name": "Sunset Coral", "hex": "#FB923C", "rgb": (251, 146, 60), "title": "Coral / Peach"},
-    {"id": "yellow", "name": "Amber Gold", "hex": "#F59E0B", "rgb": (245, 158, 11), "title": "Golden Yellow"},
+    {"id": "rose", "name": "Burgundy Rose", "hex": "#BE123C", "rgb": (190, 18, 60), "title": "Burgundy Rose"},
+    {"id": "coral", "name": "Terracotta Coral", "hex": "#EA580C", "rgb": (234, 88, 12), "title": "Coral / Orange"},
+    {"id": "yellow", "name": "Amber Gold", "hex": "#D97706", "rgb": (217, 119, 6), "title": "Golden Amber"},
+    {"id": "bronze", "name": "Espresso Bronze", "hex": "#78350F", "rgb": (120, 53, 15), "title": "Espresso Bronze"},
     {"id": "monochrome", "name": "Minimalist Black", "hex": "#18181B", "rgb": (24, 24, 27), "is_mono": True, "title": "No Color / Monochrome"},
 ]
 
@@ -283,7 +290,7 @@ RESUME_TEMPLATES = {
     # 13. MODERN WORD ATS PRO (MATCHING CLEAN WORD RESUME FORMAT)
     "word_ats_pro": {
         "id": "word_ats_pro",
-        "name": "Modern Word ATS Pro",
+        "name": "Clean Word ATS Format",
         "badge": "Word / Campus & Tech",
         "category": "ATS / Word Clean",
         "icon": "📝",
@@ -299,67 +306,6 @@ RESUME_TEMPLATES = {
         "bullet_style": "disc",
         "bullet_char": "•",
         "description": "Clean single-column Word ATS format with bold uppercase name, role headline, 2-line contact & GitHub/LinkedIn links, grouped technical skills, projects, experience, education, and languages.",
-    },
-    # 14. FAANG / OVERLEAF MINIMAL ATS
-    "faang_minimal": {
-        "id": "faang_minimal",
-        "name": "FAANG / Overleaf Minimal ATS",
-        "badge": "Top Tech Standard",
-        "category": "Engineering & Internships",
-        "icon": "💻",
-        "accent_hex": "#111827",
-        "secondary_hex": "#374151",
-        "accent_rgb": (17, 24, 39),
-        "secondary_rgb": (55, 65, 81),
-        "font_family_pdf": "Times",
-        "font_family_docx": "Georgia",
-        "font_family_css": "'Times New Roman', 'Georgia', serif",
-        "header_layout": "center",
-        "rule_style": "thin",
-        "bullet_style": "disc",
-        "bullet_char": "•",
-        "description": "High-density LaTeX/Overleaf-inspired single-column format favored by Big Tech, SWE internships, and strict enterprise ATS parsers.",
-    },
-    # 15. MODERN HYBRID SOFT-SIDEBAR
-    "hybrid_slate": {
-        "id": "hybrid_slate",
-        "name": "Modern Hybrid Soft-Sidebar",
-        "badge": "2026 ATS-Safe Split",
-        "category": "Modern / Hybrid",
-        "icon": "🧩",
-        "accent_hex": "#0F766E",
-        "secondary_hex": "#334155",
-        "accent_rgb": (15, 118, 110),
-        "secondary_rgb": (51, 65, 85),
-        "font_family_pdf": "Helvetica",
-        "font_family_docx": "Calibri",
-        "font_family_css": "'Inter', 'Segoe UI', sans-serif",
-        "header_layout": "soft_sidebar",
-        "rule_style": "thick",
-        "bullet_style": "disc",
-        "bullet_char": "•",
-        "description": "Contemporary light-tinted sidebar with high-contrast dark text, print-friendly clean layout, and crisp timeline structure for Product, Data, and Hybrid roles.",
-    },
-    # 16. SKILLS-FIRST CAREER PIVOT & REMOTE
-    "skills_first_modern": {
-        "id": "skills_first_modern",
-        "name": "Skills-First Career Pivot",
-        "badge": "Remote & Portfolio",
-        "category": "Career Switch / Freelance",
-        "icon": "🎯",
-        "accent_hex": "#4338CA",
-        "secondary_hex": "#1E1B4B",
-        "accent_rgb": (67, 56, 202),
-        "secondary_rgb": (30, 27, 75),
-        "font_family_pdf": "Helvetica",
-        "font_family_docx": "Calibri",
-        "font_family_css": "'Inter', 'Segoe UI', sans-serif",
-        "header_layout": "left",
-        "rule_style": "thick",
-        "bullet_style": "arrow",
-        "bullet_char": "▸",
-        "section_order": "skills_first",
-        "description": "Modern functional-hybrid layout spotlighting Core Skills and Portfolio Projects first—ideal for career switchers, freshers, and remote/freelance roles.",
     },
 }
 
@@ -853,39 +799,39 @@ DUMMY_PROFILES = {
         "certifications": ["AWS Certified Solutions Architect – Professional", "TOGAF 9 Certified"],
         "achievements": ["Co-authored whitepaper on European Hybrid Clouds"],
     },
-    # MODERN WORD ATS PRO (MATCHING SHARED WORD RESUME STRUCTURE)
+    # CLEAN WORD ATS FORMAT (DUMMY PROFILE MATCHING WORD RESUME STRUCTURE)
     "word_ats_pro": {
-        "name": "Tamanna Thakur",
+        "name": "Rahul Verma",
         "headline": "MCA Candidate  |  Python & AI/ML Developer",
-        "email": "tamannathakur82199@gmail.com",
-        "phone": "+91 9015306291",
-        "location": "Ghumarwin, Himachal Pradesh 174029",
-        "linkedin": "linkedin.com/in/tamanna-thakur-41b11844b",
-        "github": "https://github.com/tamannathakur82199-ux",
-        "summary": "MCA candidate (Class of 2027) with hands-on experience building and deploying Python, Natural Language Processing (NLP), and Machine Learning applications using Streamlit, Scikit-learn, Pandas, and SQLite. Backed by two years of experience as an IT Instructor translating technical concepts into practical workflows. Seeking a Python & AI/ML Internship to contribute to real-world model development, data pipelines, and intelligent software products.",
+        "email": "rahul.verma@sample.in",
+        "phone": "+91 98765 43210",
+        "location": "Jaipur, Rajasthan 302001",
+        "linkedin": "linkedin.com/in/rahul-verma-sample",
+        "github": "https://github.com/sample-dev",
+        "summary": "MCA candidate with hands-on experience building and deploying Python, Natural Language Processing (NLP), and Machine Learning applications using Streamlit, Scikit-learn, Pandas, and SQLite. Backed by two years of experience as an IT Instructor translating technical concepts into practical workflows. Seeking a Python & AI/ML Internship to contribute to real-world model development and data pipelines.",
         "skills": {
             "Programming Languages": ["Python", "Java", "SQL", "JavaScript", "HTML5", "CSS3"],
-            "AI / ML & Data Science": ["Natural Language Processing (NLP)", "Scikit-learn", "Pandas", "NumPy", "Text Classification", "Resume Parsing", "Similarity & Urgency Scoring"],
+            "AI / ML & Data Science": ["Natural Language Processing (NLP)", "Scikit-learn", "Pandas", "NumPy", "Text Classification", "Similarity Scoring"],
             "Frameworks, Databases & Tools": ["Streamlit", "MySQL", "SQLite", "Java Swing/AWT", "Git & GitHub"],
-            "Additional Domain Knowledge": ["Tally Prime", "Computerized Accounting & Inventory Systems (CFA Certified)"],
+            "Additional Domain Knowledge": ["Tally Prime", "Computerized Accounting & Inventory Systems"],
         },
         "projects": [
             {
-                "heading": "Parakh AI — AI Resume Analyzer & Resume Builder | Python, NLP, Streamlit",
-                "date": "Live: https://parakhai.streamlit.app/",
+                "heading": "SmartScreen — AI Resume Analyzer & Builder | Python, NLP, Streamlit",
+                "date": "Live: https://sample-app.streamlit.app/",
                 "sub": "",
                 "bullets": [
                     "Engineered an NLP-driven resume parsing and job-description matching tool that evaluates candidate resumes against target role requirements.",
-                    "Built an interactive Streamlit web interface enabling automated skill-gap feedback and structured resume generation, deployed live on Streamlit Cloud.",
+                    "Built an interactive Streamlit web interface enabling automated skill-gap feedback and structured resume generation.",
                 ],
             },
             {
-                "heading": "CampusPulse — AI-Based Complaint Management System | Python, Scikit-learn, Pandas, NumPy, Streamlit, SQLite",
+                "heading": "HelpDesk AI — Automated Ticket Classifier | Python, Scikit-learn, Pandas, SQLite",
                 "date": "",
                 "sub": "",
                 "bullets": [
-                    "Developed an automated campus grievance platform utilizing Scikit-learn for multi-category ticket classification, duplicate submission detection, and urgency prioritization.",
-                    "Designed an administrative analytics dashboard using Pandas, NumPy, and SQLite to visualize complaint trends and resolution bottlenecks.",
+                    "Developed a grievance classification platform utilizing Scikit-learn for multi-category ticket routing and urgency prioritization.",
+                    "Designed an administrative analytics dashboard using Pandas and SQLite to visualize complaint trends.",
                 ],
             },
             {
@@ -899,30 +845,30 @@ DUMMY_PROFILES = {
         ],
         "experience": [
             {
-                "heading": "IT Instructor | SS Education Branch, Berthin, Himachal Pradesh",
+                "heading": "IT Instructor | BrightTech Training Institute, Jaipur",
                 "date": "Jul 2023 – Jul 2025",
                 "sub": "",
                 "bullets": [
-                    "Delivered structured theory instruction and hands-on lab sessions in programming fundamentals, database concepts, and core IT applications for vocational students.",
-                    "Mentored learners through practical coding and troubleshooting exercises, breaking down technical workflows into step-by-step problem-solving modules.",
+                    "Delivered structured theory instruction and hands-on lab sessions in programming fundamentals, database concepts, and core IT applications.",
+                    "Mentored learners through practical coding and troubleshooting exercises with step-by-step problem-solving modules.",
                 ],
             }
         ],
         "education": [
             {
-                "heading": "Master of Computer Applications (MCA) — Himachal Pradesh Technical University (HPTU)",
+                "heading": "Master of Computer Applications (MCA) — Sample Technical University",
                 "date": "Expected May 2027",
                 "sub": "",
                 "bullets": [],
             },
             {
-                "heading": "B.Sc. in Physics, Computer Science & Mathematics — Swami Vivekanand Govt. Degree College, Ghumarwin",
+                "heading": "B.Sc. in Physics, Computer Science & Mathematics — Govt. Science College, Jaipur",
                 "date": "Apr 2024",
-                "sub": "CGPA: 6.79 / 10",
+                "sub": "CGPA: 7.40 / 10",
                 "bullets": [],
             },
             {
-                "heading": "Senior Secondary (Class XII) & Matriculation (Class X) — HPBOSE (Govt. Sr. Sec. School Berthin & Baloh)",
+                "heading": "Senior Secondary (Class XII) & Matriculation (Class X) — State Board",
                 "date": "2020 & 2018",
                 "sub": "",
                 "bullets": [],
@@ -930,147 +876,10 @@ DUMMY_PROFILES = {
         ],
         "certifications": [
             "NIELIT 'O' Level (2022–2023)",
-            "Certificate in Financial Accounting (CFA), E-Max (2025)",
+            "Certificate in Financial Accounting (2025)",
         ],
         "languages": ["English (Intermediate – B1)", "Hindi (Advanced – C1)"],
         "achievements": [],
-    },
-    # FAANG / OVERLEAF MINIMAL ATS
-    "faang_minimal": {
-        "name": "Kabir Sharma",
-        "headline": "Software Development Engineer  |  Backend & Distributed Systems",
-        "email": "kabir.sharma@swe-mail.dev",
-        "phone": "+91 98100 44210",
-        "location": "Bengaluru, India",
-        "linkedin": "linkedin.com/in/kabir-sharma-swe",
-        "github": "github.com/kabirsharma-dev",
-        "summary": "Backend-focused Software Engineer with 3+ years building low-latency microservices in Python, Go, and PostgreSQL handling 15K+ RPS.",
-        "skills": {
-            "Languages": ["Python", "Go", "C++", "SQL", "TypeScript"],
-            "Systems & Cloud": ["FastAPI", "gRPC", "Kafka", "Redis", "PostgreSQL", "Docker", "Kubernetes", "AWS"],
-        },
-        "experience": [
-            {
-                "heading": "Software Engineer II — FinStack Payments",
-                "date": "Jul 2023 – Present",
-                "sub": "Bengaluru, India",
-                "bullets": [
-                    "Reduced checkout settlement p99 latency by 44% (310ms to 174ms) by moving reconciliation workers to async Go pipelines.",
-                    "Designed idempotent webhook retry queue with Redis Streams processing 1.2M daily payment events at 99.99% reliability.",
-                ],
-            }
-        ],
-        "projects": [
-            {
-                "heading": "VectorCache — Semantic LLM Response Cache | Python, FAISS, FastAPI",
-                "date": "2025",
-                "sub": "",
-                "bullets": [
-                    "Cut LLM inference API costs by 38% across benchmark workloads using cosine-similarity embedding lookup under 12ms.",
-                ],
-            }
-        ],
-        "education": [
-            {
-                "heading": "B.Tech in Computer Science — NIT Kurukshetra",
-                "date": "2019 – 2023",
-                "sub": "CGPA: 8.92 / 10",
-                "bullets": [],
-            }
-        ],
-        "certifications": ["AWS Certified Developer – Associate"],
-        "achievements": ["ICPC Asia Regionalist (Top 4%)"],
-    },
-    # MODERN HYBRID SOFT-SIDEBAR
-    "hybrid_slate": {
-        "name": "Meera Nair",
-        "headline": "Senior Business & Product Analyst",
-        "email": "meera.nair@analytics.co",
-        "phone": "+91 98450 77812",
-        "location": "Hyderabad, India",
-        "linkedin": "linkedin.com/in/meera-nair-analyst",
-        "github": "",
-        "summary": "Product & Data Analyst with 4+ years transforming product telemetry and SQL funnels into measurable retention and revenue gains across B2C SaaS.",
-        "skills": {
-            "Analytics & BI": ["SQL", "Python (Pandas)", "Power BI", "Tableau", "Looker"],
-            "Product Strategy": ["A/B Experimentation", "Cohort Retention", "Funnel Diagnostics", "Stakeholder Reporting"],
-        },
-        "experience": [
-            {
-                "heading": "Senior Product Analyst — SwiftPay Consumer",
-                "date": "May 2022 – Present",
-                "sub": "Hyderabad, India",
-                "bullets": [
-                    "Led activation funnel overhaul using SQL cohort models, lifting Day-30 user retention by 19%.",
-                    "Automated weekly executive KPI scorecards in Power BI, saving 14 analyst hours per week.",
-                ],
-            }
-        ],
-        "projects": [],
-        "education": [
-            {
-                "heading": "B.Tech in Information Technology — VIT Vellore",
-                "date": "2017 – 2021",
-                "sub": "CGPA: 8.6 / 10",
-                "bullets": [],
-            }
-        ],
-        "certifications": ["Microsoft Certified: Power BI Data Analyst Associate"],
-        "languages": ["English (Fluent)", "Malayalam (Native)", "Hindi (Conversational)"],
-        "achievements": ["Spot Award for Q4 Retention Experimentation"],
-    },
-    # SKILLS-FIRST CAREER PIVOT & REMOTE
-    "skills_first_modern": {
-        "name": "Riya Verma",
-        "headline": "Full-Stack Developer & AI Automation Builder (Remote)",
-        "email": "riya.verma.dev@proton.me",
-        "phone": "+91 97112 33450",
-        "location": "Remote (Chandigarh, India)",
-        "linkedin": "linkedin.com/in/riya-verma-builds",
-        "github": "github.com/riyaverma-ai",
-        "summary": "Full-Stack & AI Workflow Developer transitioning from 3 years in technical operations into production web apps, Python APIs, and LLM-powered internal tools.",
-        "skills": {
-            "Core Stack": ["Python", "FastAPI", "React", "Next.js", "Tailwind CSS", "PostgreSQL"],
-            "AI & Automation": ["LangChain", "OpenAI / Gemini APIs", "Streamlit", "RAG Pipelines", "n8n / Webhooks"],
-        },
-        "projects": [
-            {
-                "heading": "DocuFlow AI — Automated Invoice & Contract Extractor | Python, FastAPI, React",
-                "date": "2025",
-                "sub": "",
-                "bullets": [
-                    "Built end-to-end document ingestion pipeline cutting manual invoice data entry time by 75% for 3 SMB clients.",
-                ],
-            },
-            {
-                "heading": "PulseBoard — Async Remote Team Standup Tracker | Next.js, Supabase",
-                "date": "2024",
-                "sub": "",
-                "bullets": [
-                    "Shipped Slack-integrated async standup web app adopted by 120+ distributed contributors.",
-                ],
-            },
-        ],
-        "experience": [
-            {
-                "heading": "Technical Operations Specialist — CloudServe Global",
-                "date": "Jun 2021 – Aug 2024",
-                "sub": "Remote",
-                "bullets": [
-                    "Wrote Python automation scripts to audit SLA tickets and reduce manual triage backlog by 40%.",
-                ],
-            }
-        ],
-        "education": [
-            {
-                "heading": "B.Sc. in Computer Science — Panjab University",
-                "date": "2018 – 2021",
-                "sub": "First Division",
-                "bullets": [],
-            }
-        ],
-        "certifications": ["CS50's Web Programming with Python and JavaScript"],
-        "achievements": ["Top 5 Finalist — Global Async Hackathon 2025"],
     },
 }
 
@@ -1925,12 +1734,12 @@ def get_template_preview(template_id: str, accent_hex: str = "#0284C7") -> bytes
                     y += 6
 
                 # Order: skills_first puts skills & projects first; word_ats_pro puts skills & projects before experience
-                order = ("skills", "projects", "experience", "education") if template_id in ("word_ats_pro", "skills_first_modern") else ("skills", "experience", "projects", "education")
+                order = ("skills", "projects", "experience", "education") if template_id == "word_ats_pro" else ("skills", "experience", "projects", "education")
                 for sec_key in order:
                     if y > H - 65:
                         break
                     if sec_key == "skills" and prof.get("skills"):
-                        y = draw_sec_hdr(y, "TECHNICAL SKILLS" if template_id in ("word_ats_pro", "modern_tech", "data_science_ai", "faang_minimal") else "CORE SKILLS")
+                        y = draw_sec_hdr(y, "TECHNICAL SKILLS" if template_id in ("word_ats_pro", "modern_tech", "data_science_ai") else "CORE SKILLS")
                         for cat, items in list(prof["skills"].items())[:4]:
                             line = f"{cat}: {', '.join(items)}"
                             for ln in wrap_lines(line, 76)[:1]:

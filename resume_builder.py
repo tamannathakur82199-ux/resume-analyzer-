@@ -350,7 +350,7 @@ def _resolve_design(tpl: dict, custom_color: str | None, design_opts: dict | Non
         font_docx, font_pdf = "Consolas", "Courier"
 
     scale_opt = (opts.get("font_scale") or "").lower()
-    base_pt = 9.5 if ("compact" in scale_opt or tpl.get("id") in ("faang_minimal", "compact_fresher")) else (11.0 if "large" in scale_opt else 10.5)
+    base_pt = 9.5 if ("compact" in scale_opt or tpl.get("id") == "compact_fresher") else (11.0 if "large" in scale_opt else 10.5)
 
     rule_style = tpl.get("rule_style", "solid")
     rule_opt = (opts.get("rule_style") or "").lower()
@@ -366,7 +366,7 @@ def _resolve_design(tpl: dict, custom_color: str | None, design_opts: dict | Non
         rule_style = "solid"
 
     margin_opt = (opts.get("margin_scale") or "").lower()
-    margin_mm = 12 if ("tight" in margin_opt or tpl.get("id") in ("faang_minimal", "compact_fresher")) else (20 if "spacious" in margin_opt else 16)
+    margin_mm = 12 if ("tight" in margin_opt or tpl.get("id") == "compact_fresher") else (20 if "spacious" in margin_opt else 16)
     return accent_rgb, accent_hex, font_docx, font_pdf, base_pt, rule_style, margin_mm
 
 
@@ -398,7 +398,7 @@ def build_resume_docx(profile: dict, path: str | None = None, template_id: str =
     accent_rgb, accent_hex, font_name, _, base_pt, rule_style, margin_mm = _resolve_design(tpl, custom_color, design_opts)
     header_align = tpl.get("header_layout", "center")
     is_word = (template_id == "word_ats_pro")
-    is_compact = template_id in ("faang_minimal", "compact_fresher")
+    is_compact = (template_id == "compact_fresher")
 
     doc = Document()
     sec = doc.sections[0]
@@ -502,7 +502,7 @@ def build_resume_pdf(profile: dict, path: str | None = None, template_id: str = 
     header_layout = tpl.get("header_layout", "center")
     bullet_style = tpl.get("bullet_style", "disc")
     is_word = (template_id == "word_ats_pro")
-    is_compact = template_id in ("faang_minimal", "compact_fresher")
+    is_compact = (template_id == "compact_fresher")
     scale = base_pt / 10.5
 
     pdf = FPDF(unit="mm", format="A4")
@@ -517,9 +517,9 @@ def build_resume_pdf(profile: dict, path: str | None = None, template_id: str = 
     def font(style="", size=10, text=""):
         pdf.set_font(font_fam, ("I" if is_ph(text) and "I" not in style else "") + style, round(size * scale, 1))
 
-    # 1. TWO-COLUMN SIDEBAR PDF LAYOUTS (dark sidebar_modern + light hybrid_slate)
-    if template_id in ("sidebar_modern", "hybrid_slate"):
-        is_soft = (template_id == "hybrid_slate")
+    # 1. TWO-COLUMN SIDEBAR PDF LAYOUT
+    if template_id == "sidebar_modern":
+        is_soft = False
         sidebar_w = 64
         if is_soft:
             tint = (
