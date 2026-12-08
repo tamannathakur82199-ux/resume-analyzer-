@@ -1137,69 +1137,22 @@ elif active_tab == "Build Resume":
                     st.session_state["studio_nav_tab"] = "Add section"
                     st.rerun()
 
-            # Color Palette Swatches (rendered in clean rows of 9 so swatches stay spacious)
-            row_size = 9
-            palette_rows = [COLOR_PALETTE[i:i + row_size] for i in range(0, len(COLOR_PALETTE), row_size)]
-            swatch_css = ["<style>"]
-            for r_idx, row_swatches in enumerate(palette_rows):
-                trailing_spacers = 1 + r_idx  # distinct column count per row for exact CSS matching
-                col_count = len(row_swatches) + trailing_spacers
-                row_selector = (
-                    'div[data-testid="stHorizontalBlock"]'
-                    f':has(> div[data-testid="column"]:nth-child({col_count}))'
-                )
-                for index, swatch in enumerate(row_swatches, start=1):
-                    color = swatch["hex"]
-                    if swatch.get("is_rainbow"):
-                        bg_css = "conic-gradient(#ff0000, #ff8000, #ffff00, #00ff00, #00ffff, #0000ff, #8000ff, #ff0080, #ff0000)"
-                        border_css = "2px solid #cbd5e1"
-                    elif swatch.get("is_mono"):
-                        bg_css = "linear-gradient(135deg, #18181B 48%, #ffffff 50%, #18181B 52%)"
-                        border_css = "2px solid #18181B"
-                    else:
-                        bg_css = color
-                        border_css = f"2px solid {color}"
-                    button_selector = (
-                        f'{row_selector} > div[data-testid="column"]:nth-child({index}) '
-                        'div[data-testid="stButton"] button'
-                    )
-                    swatch_css.append(f"""
-                    {button_selector} {{
-                        background: {bg_css} !important;
-                        border: {border_css} !important;
-                        border-radius: 9px !important;
-                        min-height: 36px !important;
-                        height: 36px !important;
-                        width: 100% !important;
-                        padding: 0 !important;
-                        color: transparent !important;
-                        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.16) !important;
-                        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
-                    }}
-                    {button_selector}:hover {{
-                        filter: brightness(1.08) !important;
-                        transform: translateY(-1px) !important;
-                    }}
-                    """)
-                    if color.lower() == current_color_hex.lower() and not swatch.get("is_rainbow"):
-                        swatch_css.append(f"""
-                        {button_selector} {{
-                            outline: 3px solid #ffffff !important;
-                            box-shadow: 0 0 0 5px #2563eb, 0 3px 8px rgba(15, 23, 42, 0.22) !important;
-                            transform: scale(1.08) !important;
-                        }}
-                        """)
-            swatch_css.append("</style>")
-            st.markdown("\n".join(swatch_css), unsafe_allow_html=True)
-
-            for r_idx, row_swatches in enumerate(palette_rows):
-                trailing_spacers = 1 + r_idx
-                swatch_cols = st.columns([1] * len(row_swatches) + [1] * trailing_spacers)
-                for i, sw_item in enumerate(row_swatches):
-                    with swatch_cols[i]:
-                        if st.button(" ", key=f"sw_{sw_item['id']}", help=sw_item["title"]):
-                            st.session_state["builder_color_hex"] = sw_item["hex"]
-                            st.rerun()
+            # Color palette: use visible, labelled Streamlit buttons.
+            # Avoid CSS selectors tied to Streamlit internal DOM structure.
+            palette_cols = st.columns(6)
+            for i, sw_item in enumerate(COLOR_PALETTE):
+                with palette_cols[i % 6]:
+                    selected = sw_item["hex"].lower() == current_color_hex.lower()
+                    label = f"✓ {sw_item['title']}" if selected else sw_item["title"]
+                    if st.button(
+                        label,
+                        key=f"sw_{sw_item['id']}",
+                        help=f"Use {sw_item['title']} ({sw_item['hex']})",
+                        use_container_width=True,
+                        type="primary" if selected else "secondary",
+                    ):
+                        st.session_state["builder_color_hex"] = sw_item["hex"]
+                        st.rerun()
 
             # All Templates Section Heading
             st.markdown('<div class="studio-subheading">All templates</div>', unsafe_allow_html=True)
