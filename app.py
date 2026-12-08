@@ -17,7 +17,7 @@ from resume_builder import (build_resume_docx, build_resume_pdf, build_tailored_
 from resume_parser import extract_text, parse_resume
 try:
     from resume_templates import (COLOR_PALETTE, RESUME_TEMPLATES,
-                                  get_template, get_template_preview)
+                                  get_template, get_template_preview, render_template_html)
     HAS_TEMPLATES = True
 except ImportError:
     HAS_TEMPLATES = False
@@ -605,6 +605,9 @@ with st.sidebar:
 # --------------------------------------------------------------------------- 2x2 Interactive Navigation Cards Grid
 if "active_tab" not in st.session_state:
     st.session_state["active_tab"] = "Analyze & Shortlist"
+# Clear a stale session selection from the removed Recruitment Automation page.
+if st.session_state.get("active_tab") not in {"Analyze & Shortlist", "AI Resume Check", "Build Resume", "Tailor to Job"}:
+    st.session_state["active_tab"] = "Analyze & Shortlist"
 
 nav_row1_c1, nav_row1_c2 = st.columns(2)
 with nav_row1_c1:
@@ -650,18 +653,6 @@ with nav_row2_c2:
         use_container_width=True
     ):
         st.session_state["active_tab"] = "Tailor to Job"
-        st.rerun()
-
-nav_row3_c1, nav_row3_c2 = st.columns(2)
-with nav_row3_c1:
-    is_act_5 = (st.session_state["active_tab"] == "Recruitment Automation")
-    if st.button(
-        "⚡ **Recruitment Automation**\n\nAutomate screening follow-ups and interviews",
-        key="nav_btn_automation",
-        type="primary" if is_act_5 else "secondary",
-        use_container_width=True
-    ):
-        st.session_state["active_tab"] = "Recruitment Automation"
         st.rerun()
 
 active_tab = st.session_state["active_tab"]
@@ -1071,9 +1062,6 @@ elif active_tab == "Build Resume":
     st.markdown('<div class="section-heading">Resume Builder Studio</div>', unsafe_allow_html=True)
     st.caption("Visual Resume Studio: Select visual templates, customize color palettes, edit content, and generate ATS-compliant PDF & Word resumes.")
 
-    if not HAS_TEMPLATES or "word_ats_pro" not in RESUME_TEMPLATES:
-        st.warning("⚠️ **Outdated or Missing `resume_templates.py` on GitHub:** Please upload the latest `resume_templates.py` and `resume_builder.py` alongside `app.py` to enable all templates and live previews.")
-
     # State initialization
     if "studio_nav_tab" not in st.session_state:
         st.session_state["studio_nav_tab"] = "Templates"
@@ -1216,11 +1204,10 @@ elif active_tab == "Build Resume":
             # All Templates Section Heading
             st.markdown('<div class="studio-subheading">All templates</div>', unsafe_allow_html=True)
 
+            # All available formats are visible directly in the gallery.
             main_tpl_list = [
-                ("sidebar_modern", "Modern Two-Column Sidebar", "Studio Favorite"),
-                ("classic_serif", "Classic Centered Serif", "100% ATS Scannable"),
-                ("top_banner", "Modern Top Accent Banner", "Visual Impact"),
-                ("executive_header", "Executive Dark Banner", "Executive Suite"),
+                (tid, meta.get("name", tid), meta.get("badge", meta.get("category", "Resume format")))
+                for tid, meta in RESUME_TEMPLATES.items()
             ]
 
             # Active template selection highlight on preview image
@@ -1235,20 +1222,6 @@ elif active_tab == "Build Resume":
 
             _render_template_grid(main_tpl_list, current_tpl_id, current_color_hex)
 
-            # More Specialized Templates Expander (including Clean Word ATS Format)
-            more_tpl_list = [
-                ("word_ats_pro", "Clean Word ATS Format", "Word / Campus & Tech"),
-                ("modern_tech", "Modern Tech & Cloud", "Devs & Cloud"),
-                ("creative_designer", "Creative Studio & UI/UX", "Designers & Portfolio"),
-                ("ivy_academic", "Ivy Academic & Research", "PhD, Papers & Grants"),
-                ("emerald_finance", "Emerald Professional (Finance)", "Banking & Advisory"),
-                ("compact_fresher", "Compact 1-Page (Fresher)", "Guaranteed 1-Page"),
-                ("data_science_ai", "Data Science & AI Specialist", "ML, LLMs & Analytics"),
-                ("startup_growth", "Startup Product & Growth", "0-to-1 & Scale"),
-                ("euro_international", "Europass Modern International", "Global Standards"),
-            ]
-            with st.expander("➕ Explore More Specialized Templates (Word ATS, Tech, Design, Ivy, Finance, Fresher, AI)", expanded=False):
-                _render_template_grid(more_tpl_list, current_tpl_id, current_color_hex)
 
         # =================================================================== TAB 2: DESIGN & FORMATTING
         elif active_studio_nav == "Design & formatting":
@@ -1335,9 +1308,31 @@ elif active_tab == "Build Resume":
 
             has_metrics = bool(re.search(r"(\d+%|\$\d+|\₹\d+|\b\d+\s*(k|m|million|thousand|users|clients|engineers))", full_text, re.I))
 
+            all_builder_text = "\n".join(str(st.session_state.get(f"bld_{key}", "")) for key in ["name", "email", "phone", "summary", "skills", "experience", "projects", "education"])
+            checks = {
+                "Name added": bool(st.session_state.get("bld_name", "").strip()),
+                "Email added": bool(st.session_state.get("bld_email", "").strip()),
+                "Phone added": bool(st.session_state.get("bld_phone", "").strip()),
+                "Summary added": bool(cur_summary.strip()),
+                "Skills added": bool(st.session_state.get("bld_skills", "").strip()),
+                "Education added": bool(st.session_state.get("bld_education", "").strip()),
+                "Projects or experience added": bool(cur_exp.strip() or st.session_state.get("bld_projects", "").strip()),
+            }
+            audit_score = round(100 * sum(checks.values()) / len(checks))
+            suggestions = []
+            if not checks["Name added"]: suggestions.append("Add your full name at the top of the resume.")
+            if not checks["Email added"]: suggestions.append("Add a professional email address.")
+            if not checks["Phone added"]: suggestions.append("Add a reachable phone number.")
+            if not checks["Summary added"]: suggestions.append("Write a 2–4 line summary focused on the role you want.")
+            if not checks["Skills added"]: suggestions.append("Add relevant technical and professional skills, grouped by category.")
+            if not checks["Education added"]: suggestions.append("Add your degree, institution, and graduation year or expected year.")
+            if not (cur_exp.strip() or st.session_state.get("bld_projects", "").strip()): suggestions.append("Add at least one project or work experience entry, including your own contribution.")
+            if not has_metrics: suggestions.append("Where truthful, add measurable outcomes (users, time saved, accuracy, or percentage improvements).")
+            if not found_verbs: suggestions.append("Start experience and project bullets with clear action verbs such as Developed, Built, Tested, or Implemented.")
+
             sc1, sc2, sc3 = st.columns(3)
             with sc1:
-                st.markdown(render_kpi("🎯", "96/100", "ATS Readability", "#059669", "rgba(5, 150, 105, 0.08)"), unsafe_allow_html=True)
+                st.markdown(render_kpi("🎯", f"{audit_score}/100", "Profile Completeness", "#059669" if audit_score >= 80 else "#d97706", "rgba(5, 150, 105, 0.08)"), unsafe_allow_html=True)
             with sc2:
                 st.markdown(render_kpi("⚡", len(found_verbs), "Strong Action Verbs", "#2563eb", "rgba(37, 99, 235, 0.08)"), unsafe_allow_html=True)
             with sc3:
@@ -1347,8 +1342,14 @@ elif active_tab == "Build Resume":
                 st.markdown("##### 📋 Content Quality Checklist")
                 st.write(f"• **Action Verbs Found:** {', '.join(found_verbs) if found_verbs else 'None detected. Try adding words like Managed, Delivered, Engineered.'}")
                 st.write(f"• **Quantifiable Metrics:** {'Great job! Detected revenue, percentage, or volume numbers.' if has_metrics else 'Consider adding numbers (e.g. reduced time by 20%, saved $10K).'}")
-                st.write("• **Contact Information:** Full Name, Phone, and Email are properly structured.")
-                st.write("• **Spelling & Grammar:** No critical spelling anomalies detected in standard section headers.")
+                st.write("• **Profile sections:** " + ", ".join(f"{'✓' if ok else '○'} {label}" for label, ok in checks.items()))
+                st.write("• **Spelling & Grammar:** This basic check reviews structure and writing signals; it is not a full spell-check engine.")
+                if suggestions:
+                    st.markdown("##### 🤖 Automated improvement suggestions")
+                    for suggestion in suggestions:
+                        st.write("• " + suggestion)
+                else:
+                    st.success("All core profile sections are present. Review every claim and metric before exporting.")
 
         # =================================================================== PERSISTENT ACTION & DOWNLOAD BAR
         st.markdown("---")
@@ -1408,6 +1409,15 @@ elif active_tab == "Build Resume":
                 key="studio_dl_docx_btn",
                 use_container_width=True
             )
+
+        # Live, content-based preview using the selected template and accent color.
+        with st.expander("👁️ Preview your resume", expanded=True):
+            st.caption("This preview uses your entered details and selected format. Download PDF or DOCX for the final document.")
+            try:
+                preview_html = render_template_html(current_profile, template_id=current_tpl_id, custom_accent_hex=current_color_hex)
+                st.components.v1.html(preview_html, height=900, scrolling=True)
+            except Exception as preview_error:
+                st.warning(f"Live preview could not be rendered: {preview_error}")
 
 # ===========================================================================
 # SECTION 4: TAILOR TO JOB (MATCHING SCREENSHOT)
@@ -1546,113 +1556,3 @@ elif active_tab == "Tailor to Job":
                 key="tailor_pdf_btn",
                 use_container_width=True
             )
-
-
-# ===========================================================================
-# SECTION 5: RECRUITMENT AUTOMATION
-# ===========================================================================
-elif active_tab == "Recruitment Automation":
-    st.markdown('<div class="section-heading">Recruitment Automation Center</div>', unsafe_allow_html=True)
-    st.caption("Use the screening results to create a next-step workflow, candidate email drafts, interview questions, and an action-plan export. Emails are drafts only; review them before sending.")
-
-    data = st.session_state.get("analysis")
-    if not data or not data.get("results"):
-        st.info("First go to **Analyze & Shortlist**, add a job description and resumes, and run the analysis. Your results will appear here automatically.")
-    else:
-        jd, results = data["jd"], data["results"]
-        results = sorted(results, key=lambda r: r.get("rank", 999))
-        st.markdown("### ⚙️ Automated Workflow Rules")
-        a1, a2, a3 = st.columns(3)
-        with a1:
-            make_shortlist_drafts = st.checkbox("Create shortlist email drafts", value=True)
-        with a2:
-            make_hold_drafts = st.checkbox("Create follow-up drafts for On Hold", value=True)
-        with a3:
-            make_interview_questions = st.checkbox("Generate interview questions", value=True)
-
-        if st.button("⚡ Run Recruitment Automation", type="primary", use_container_width=True):
-            automation_items = []
-            for candidate in results:
-                status = candidate.get("status", "On Hold")
-                name = candidate.get("name") or "Candidate"
-                skills = candidate.get("matched_skills", [])
-                missing = candidate.get("missing_skills", [])
-                rank = candidate.get("rank", "-")
-                score = candidate.get("overall", 0)
-                email = candidate.get("email", "")
-
-                if status == "Shortlisted":
-                    action = "Schedule interview and verify candidate details"
-                    subject = "Next Steps in Your Application"
-                    email_body = (
-                        f"Dear {name},\n\nThank you for applying. Your profile has been shortlisted for the next stage "
-                        "of our recruitment process. We would like to arrange an interview to discuss your experience "
-                        "and the role. Please share your availability.\n\nRegards,\nRecruitment Team"
-                    )
-                elif status == "On Hold":
-                    action = "Recruiter review; verify missing skills or information"
-                    subject = "Additional Information Regarding Your Application"
-                    email_body = (
-                        f"Dear {name},\n\nThank you for your application. We are reviewing your profile and may need "
-                        "additional information about your experience and skills. We will update you regarding the next steps.\n\n"
-                        "Regards,\nRecruitment Team"
-                    )
-                else:
-                    action = "Human review before closing application"
-                    subject = "Application Status Update"
-                    email_body = (
-                        f"Dear {name},\n\nThank you for applying and for your interest in this opportunity. "
-                        "Our team will review your application and contact you if there is a suitable next step.\n\n"
-                        "Regards,\nRecruitment Team"
-                    )
-
-                questions = []
-                if make_interview_questions:
-                    for skill in skills[:5]:
-                        questions.append(f"Explain a practical project or task where you used {skill}.")
-                    for skill in missing[:3]:
-                        questions.append(f"What is your current familiarity with {skill}, and how would you approach learning or using it?")
-                    questions.extend([
-                        "Describe a challenge you faced in a project and how you solved it.",
-                        "What was your individual contribution to your most relevant project?",
-                        "How do you test your work and handle errors?"
-                    ])
-
-                automation_items.append({
-                    "Rank": rank, "Candidate": name, "Email": email, "Status": status,
-                    "Score (%)": score, "Recommended Next Action": action,
-                    "Matched Skills": ", ".join(skills), "Missing Skills": ", ".join(missing),
-                    "Email Subject": subject, "Email Draft": email_body,
-                    "Interview Questions": "\n".join(questions)
-                })
-            st.session_state["automation_items"] = automation_items
-            st.session_state["automation_jd_title"] = jd.get("title", "Target Role")
-
-        automation_items = st.session_state.get("automation_items")
-        if automation_items:
-            st.divider()
-            st.markdown("### 📌 Automated Action Plan")
-            action_df = pd.DataFrame(automation_items)
-            st.dataframe(action_df[["Rank", "Candidate", "Status", "Score (%)", "Recommended Next Action"]], hide_index=True, use_container_width=True)
-            st.download_button(
-                "📥 Download Recruitment Action Plan (CSV)",
-                action_df.to_csv(index=False).encode("utf-8-sig"),
-                "parakh_ai_recruitment_action_plan.csv",
-                "text/csv",
-                use_container_width=True
-            )
-
-            st.markdown("### ✉️ Candidate Communication Drafts")
-            for item in automation_items:
-                with st.expander(f"{item['Candidate']} — {item['Status']} | Rank #{item['Rank']}", expanded=False):
-                    st.caption(f"Suggested action: {item['Recommended Next Action']}")
-                    st.text_input("Recipient email", value=item["Email"], key=f"automation_email_{item['Rank']}")
-                    st.text_input("Subject", value=item["Email Subject"], key=f"automation_subject_{item['Rank']}")
-                    st.text_area("Email draft", value=item["Email Draft"], height=160, key=f"automation_body_{item['Rank']}")
-                    st.caption("Review and personalize this draft before sending. Parakh AI does not send emails automatically.")
-                    if make_interview_questions and item["Interview Questions"]:
-                        st.markdown("**🎤 Suggested Interview Questions**")
-                        for q in item["Interview Questions"].splitlines():
-                            st.write(f"• {q}")
-
-            st.info("Automation is based on the existing resume-analysis results and configured screening rules. Candidate decisions should always be reviewed by a recruiter; AI indicators are not proof of authorship or suitability.")
